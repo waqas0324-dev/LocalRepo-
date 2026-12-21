@@ -1,6 +1,7 @@
-/* Rafiq app offline: pehli online visit par sab cache, phir net band ho tab bhi khule */
-var CACHE = "rafiq-app-v15";
-var ASSETS = ["./", "index.html", "bill.html", "quotation.html", "manifest.webmanifest",
+/* Rafiq app offline: pehli online visit par sab cache, phir net band ho tab bhi khule.
+   App download page aur APK kabhi cache nahi hote, warna purani app download hoti rehti hai. */
+var CACHE = "rafiq-app-v16";
+var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -22,6 +23,7 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  if (/app[^/]*\.html$/.test(url.pathname) || /\.(b64|apk)$/.test(url.pathname)) return; // hamesha network, cache nahi
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
     var net = fetch(e.request).then(function (r) {
       if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }

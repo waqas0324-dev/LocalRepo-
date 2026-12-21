@@ -15,7 +15,7 @@ p{font-size:17px;line-height:1.7}
 <body>
 <h1>Rafiq Bills App</h1>
 <p>نیچے والے بٹن پر دبائیں، ایپ موبائل میں ڈاؤن لوڈ ہو جائے گی۔<br>Download ke baad file par tap karke Install dabayein.</p>
-<button id="dl">📥 App Download Karo (2.8 MB)</button>
+<button id="dl">📥 App Download Karo v1.2 (2.8 MB)</button>
 <p id="status"></p>
 <p>Agar "unknown app" wala message aaye to Settings mein <b>Allow from this source</b> on karke dobara Install karein.</p>
 <script>
@@ -23,7 +23,7 @@ document.getElementById('dl').addEventListener('click', async function(){
   var st=document.getElementById('status');
   st.textContent='Download ho raha hai, thoda intezaar karein...';
   try{
-    var r=await fetch('Rafiq-Bills.apk.b64');
+    var r=await fetch('Rafiq-Bills-v12.apk.b64?ts='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw new Error('fetch '+r.status);
     var b64=(await r.text()).trim();
     var bin=atob(b64);
@@ -32,11 +32,11 @@ document.getElementById('dl').addEventListener('click', async function(){
     var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
-    a.download='Rafiq-Bills.apk';
+    a.download='Rafiq-Bills-v12.apk';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    st.textContent='Download ho gaya. Ab Rafiq-Bills.apk file par tap karke Install dabayein.';
+    st.textContent='Download ho gaya. Ab Rafiq-Bills-v12.apk file par tap karke Install dabayein.';
   }catch(e){
     st.textContent='Download ruk gaya, net check karke dobara button dabayein.';
   }
