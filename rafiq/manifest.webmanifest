@@ -33,7 +33,7 @@
  "shortcuts": [
   {
    "name": "Bill",
-   "url": "./index.html",
+   "url": "./bill.html",
    "icons": [
     {
      "src": "icon-192.png",
