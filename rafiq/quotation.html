@@ -999,6 +999,18 @@
       </button>
     </header>
 
+    <style>
+      .rafiq-switch{display:flex;gap:10px;padding:12px 14px 4px;max-width:900px;margin:0 auto}
+      .rafiq-switch a{flex:1;text-align:center;text-decoration:none;padding:16px 8px;border-radius:16px;font-family:'Poppins',sans-serif;font-size:19px;font-weight:800;background:#13294d;color:#fff;border:2px solid #d4af37}
+      .rafiq-switch a small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:2px}
+      .rafiq-switch a.on{background:#d4af37;color:#0b1a33}
+      @media print{.rafiq-switch{display:none!important}}
+    </style>
+    <nav class="rafiq-switch" aria-label="Bill ya Quotation">
+      <a href="bill.html" class="">🧾 BILL<small>بل بنائیں</small></a>
+      <a href="quotation.html" class="on">📋 QUOTATION<small>کوٹیشن بنائیں</small></a>
+    </nav>
+
     <main class="wrap">
       <!-- 1. Customer details -->
       <section class="panel" id="customerPanel">
@@ -2420,15 +2432,13 @@
           css + "</style></head><body>" +
           svgDefsHTML() +
           '<div class="bill">' + billHTML() + "</div>" +
-          "<button id="rrc-install-btn" style="display:none;position:fixed;right:14px;bottom:86px;z-index:99999;background:#0b1a33;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35)">📲 App Install Karein</button>
-<script>
-(function(){var dp=null;var b=document.getElementById("rrc-install-btn");
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;b.style.display="block";});
-b.addEventListener("click",function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;b.style.display="none";});}});
-window.addEventListener("appinstalled",function(){b.style.display="none";});
-if(window.matchMedia("(display-mode: standalone)").matches)b.style.display="none";})();
-</script>
-</body></html>";
+          "<button id=\"rrc-install-btn\" style=\"display:none;position:fixed;right:14px;bottom:86px;z-index:99999;background:#0b1a33;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700\">App Install Karein</button>" +
+          "<scr"+"ipt>(function(){var dp=null;var b=document.getElementById(\"rrc-install-btn\");" +
+          "window.addEventListener(\"beforeinstallprompt\",function(e){e.preventDefault();dp=e;b.style.display=\"block\";});" +
+          "b.addEventListener(\"click\",function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;b.style.display=\"none\";});}});" +
+          "window.addEventListener(\"appinstalled\",function(){b.style.display=\"none\";});" +
+          "if(window.matchMedia(\"(display-mode: standalone)\").matches)b.style.display=\"none\";})();" +
+          "</scr"+"ipt></body></html>";
       }
       function downloadBlob(blob, filename) {
         /* Mobile fix: WhatsApp/Android webview blob download aksar save
@@ -2613,8 +2623,8 @@ if(window.matchMedia("(display-mode: standalone)").matches)b.style.display="none
               if (cv.toBlob) {
                 cv.toBlob(function (b) {
                   pngBusy = false;
-                  if (b) { downloadBlob(b, billPngFilename()); dlToast("فائل محفوظ ہو گئی"); }
-                  else dlToast("Image نہیں بن سکی — دوبارہ کوشش کریں");
+                  if (b) { if (shareMode) { shareMode = false; shareBillImage(b); dlToast("بل share ہو رہا ہے…"); } else { downloadBlob(b, billPngFilename()); dlToast("فائل محفوظ ہو گئی"); } }
+                  else { shareMode = false; dlToast("Image نہیں بن سکی — دوبارہ کوشش کریں"); }
                 }, "image/jpeg", 0.92);
               } else {
                 var a = document.createElement("a");
@@ -2653,23 +2663,29 @@ if(window.matchMedia("(display-mode: standalone)").matches)b.style.display="none
         lines.push("JazzCash / Easypaisa: 0304 6298671");
         return lines.join("\n");
       }
+      var shareMode = false;
+      function shareBillImage(blob) {
+        /* Share = sirf bill ki image. HTML file nahi, link/text attach nahi. */
+        var fname = billPngFilename();
+        if (window.RafiqApp && window.RafiqApp.shareImage) {
+          var r = new FileReader();
+          r.onload = function () { window.RafiqApp.shareImage(String(r.result).split(",")[1], fname); };
+          r.readAsDataURL(blob);
+          return;
+        }
+        try {
+          var file = new File([blob], fname, { type: "image/jpeg" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file] }).catch(function () {});
+            return;
+          }
+        } catch (e) {}
+        downloadBlob(blob, fname);
+      }
       function doShare() {
-        saveToHistory();
-        var fname = billFilename();
-        var blob = new Blob([billStandaloneHTML()], { type: "text/html" });
-        var file = null;
-        try { file = new File([blob], fname, { type: "text/html" }); } catch (e) { file = null; }
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: "Rafiq Refrigeration Center - Bill" }).catch(function () {});
-          return;
-        }
-        if (navigator.share) {
-          navigator.share({ title: "Rafiq Refrigeration Center - Bill", text: billTextSummary() }).catch(function () {});
-          return;
-        }
-        /* last resort only (no share API at all, e.g. some in-app viewers):
-           show a clear in-page note instead of silently saving a file */
-        showShareNote();
+        if (pngBusy) return;
+        shareMode = true;
+        doDownload();
       }
       function showShareNote() {
         var t = $("miniToast");
@@ -3023,7 +3039,7 @@ if(window.matchMedia("(display-mode: standalone)").matches)b.style.display="none
              taake ek dafa ke baad net ke baghair bhi khul jayein */
           if (window.caches) {
             caches.open("rrc-bill-editor-v9").then(function (cache) {
-              ["index.html", "quotation.html"].forEach(function (p) {
+              ["index.html", "bill.html", "quotation.html"].forEach(function (p) {
                 var url = new URL(p, location.href).href;
                 cache.match(url).then(function (hit) {
                   if (!hit) cache.add(url).catch(function () {});
