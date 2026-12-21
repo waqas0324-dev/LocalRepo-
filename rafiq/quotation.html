@@ -948,7 +948,19 @@
       .bill .b-logo{height:88px;mix-blend-mode:normal;border-radius:8px}
       .bill .b-corner{color:#0d2b5c!important}
     }
-    </style>
+    
+    /* header overlap fix 2026-12-21: contacts | Urdu name | logo, icons left of number */
+    .bill .b-head-row{display:grid!important;grid-template-columns:190px minmax(0,1fr) 112px;align-items:center;column-gap:14px}
+    .bill .b-side{flex:none!important;width:190px;min-width:0}
+    .bill .b-corner{justify-content:flex-start;font-size:16.5px;gap:5px}
+    .bill .b-corner .wic{order:-1;width:22px;height:22px}
+    .bill .b-title-c{min-width:0;overflow:hidden;text-align:center}
+    .bill .b-name-ur-big{font-size:34px!important;line-height:2.15!important;white-space:nowrap}
+    .bill .b-name-ur-sub{font-size:22px!important;line-height:1.9!important;margin-top:0!important;white-space:nowrap}
+    .bill .b-doc-type{margin-top:2px;line-height:1.6}
+    .bill .b-logo-side{width:112px;justify-content:center;min-width:0}
+    .bill .b-logo{height:82px!important;max-width:112px;object-fit:contain}
+</style>
   </head>
   <body>
     <!-- SVG icon defs -->

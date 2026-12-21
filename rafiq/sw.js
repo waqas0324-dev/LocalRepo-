@@ -6,7 +6,7 @@
    - Page (navigation): network-first — online hone par hamesha fresh
      version, offline hone par cached version.
    - Fonts: cache-first. */
-var CACHE = "rrc-bill-editor-v12";
+var CACHE = "rrc-bill-editor-v13";
 var PAGES = ["index.html", "quotation.html"];
 
 function precachePages(cache) {
