@@ -3023,9 +3023,25 @@
     <script>
       /* offline cache: pehli dafa online khulne ke baad page + font cache ho jate
          hain, phir internet ke baghair bhi editor chal jata hai */
-      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      if (/^https?:$/.test(location.protocol)) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () { /* offline cache unavailable */ });
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("sw.js").then(function (reg) {
+              if (reg.update) reg.update();
+            }).catch(function () { /* offline cache unavailable */ });
+          }
+          /* belt-and-braces: pehli dafa khulte hi dono pages cache kar do,
+             taake ek dafa ke baad net ke baghair bhi khul jayein */
+          if (window.caches) {
+            caches.open("rrc-bill-editor-v9").then(function (cache) {
+              ["index.html", "quotation.html"].forEach(function (p) {
+                var url = new URL(p, location.href).href;
+                cache.match(url).then(function (hit) {
+                  if (!hit) cache.add(url).catch(function () {});
+                });
+              });
+            }).catch(function () {});
+          }
         });
       }
     </script>
