@@ -6,7 +6,7 @@
    - Page (navigation): network-first — online hone par hamesha fresh
      version, offline hone par cached version.
    - Fonts: cache-first. */
-var CACHE = "rrc-bill-editor-v9";
+var CACHE = "rrc-bill-editor-v10";
 var PAGES = ["index.html", "quotation.html"];
 var FONT_CSS =
   "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap";
