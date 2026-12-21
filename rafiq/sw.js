@@ -6,10 +6,8 @@
    - Page (navigation): network-first — online hone par hamesha fresh
      version, offline hone par cached version.
    - Fonts: cache-first. */
-var CACHE = "rrc-bill-editor-v11";
+var CACHE = "rrc-bill-editor-v12";
 var PAGES = ["index.html", "quotation.html"];
-var FONT_CSS =
-  "https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Poppins:wght@400;500;600;700;800&display=swap";
 
 function precachePages(cache) {
   return Promise.all(
@@ -24,40 +22,12 @@ function precachePages(cache) {
   );
 }
 
-function precacheFonts(cache) {
-  return fetch(FONT_CSS)
-    .then(function (res) {
-      if (!res || !res.ok) return null;
-      var copy = res.clone();
-      return res.text().then(function (css) {
-        var jobs = [cache.put(FONT_CSS, copy)];
-        var seen = {};
-        var re = /url\((https:[^)]+)\)/g;
-        var m;
-        while ((m = re.exec(css)) !== null) {
-          var u = m[1].replace(/['"]/g, "");
-          if (seen[u]) continue;
-          seen[u] = 1;
-          jobs.push(
-            fetch(u)
-              .then(function (r) {
-                if (r && r.ok) return cache.put(u, r);
-              })
-              .catch(function () { /* font offline par system font chalega */ })
-          );
-        }
-        return Promise.all(jobs);
-      });
-    })
-    .catch(function () { /* fonts baad mein cache ho jayenge */ });
-}
-
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches
       .open(CACHE)
       .then(function (cache) {
-        return Promise.all([precachePages(cache), precacheFonts(cache)]);
+        return precachePages(cache);
       })
       .then(function () { return self.skipWaiting(); })
   );
@@ -82,9 +52,7 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  var isFontHost =
-    url.hostname === "fonts.gstatic.com" ||
-    url.hostname === "fonts.googleapis.com";
+  var isFontHost = false; /* fonts page ke andar embedded hain */
   var sameOrigin = url.origin === self.location.origin;
 
   if (req.mode === "navigate" || (sameOrigin && req.destination !== "font")) {
