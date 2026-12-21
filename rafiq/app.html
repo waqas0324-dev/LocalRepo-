@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafiq Bills App Download</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1a33;color:#fff;text-align:center;padding:40px 20px;margin:0}
+h1{color:#f5c542;font-size:30px}
+button{background:#25d366;color:#fff;border:0;border-radius:14px;padding:18px 34px;font-size:22px;font-weight:700;width:100%;max-width:420px}
+p{font-size:17px;line-height:1.7}
+#status{color:#ffd97a;min-height:28px}
+</style>
+</head>
+<body>
+<h1>Rafiq Bills App</h1>
+<p>نیچے والے بٹن پر دبائیں، ایپ موبائل میں ڈاؤن لوڈ ہو جائے گی۔<br>Download ke baad file par tap karke Install dabayein.</p>
+<button id="dl">📥 App Download Karo (2.5 MB)</button>
+<p id="status"></p>
+<p>Agar "unknown app" wala message aaye to Settings mein <b>Allow from this source</b> on karke dobara Install karein.</p>
+<script>
+document.getElementById('dl').addEventListener('click', async function(){
+  var st=document.getElementById('status');
+  st.textContent='Download ho raha hai, thoda intezaar karein...';
+  try{
+    var r=await fetch('Rafiq-Bills.apk.b64');
+    if(!r.ok) throw new Error('fetch '+r.status);
+    var b64=(await r.text()).trim();
+    var bin=atob(b64);
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='Rafiq-Bills.apk';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    st.textContent='Download ho gaya. Ab Rafiq-Bills.apk file par tap karke Install dabayein.';
+  }catch(e){
+    st.textContent='Download ruk gaya, net check karke dobara button dabayein.';
+  }
+});
+</script>
+</body>
+</html>
