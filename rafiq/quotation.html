@@ -1534,6 +1534,22 @@
         } catch (e) {}
       })();
 
+      (function () {
+        try {
+          var seedKey = CUSTOM_KEY + "-cable-seed-v2";
+          if (localStorage.getItem(seedKey)) return;
+          var cableItems = [
+            "کنٹرول کیبل 4 کور 110/76 (2mm)",
+            "اے سی کیبل 1.5 ٹن (2.5mm)",
+            "اے سی کیبل 2 ٹن (4mm)"
+          ];
+          cableItems.forEach(function (nm) {
+            if (!customPresets.some(function (x) { return x.name === nm; })) customPresets.push({ name: nm });
+          });
+          saveCustomPresets();
+          localStorage.setItem(seedKey, "1");
+        } catch (e) {}
+      })();
       var state = {
         name: "", house: "", plaza: "", addrType: "house", phone: "", date: "",
         discount: "", advance: "", urdu: true, draftId: null, histId: null,
