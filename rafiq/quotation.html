@@ -1048,7 +1048,7 @@
 
       <!-- 2. Preset categories (accordion) -->
       <section class="panel" id="presetPanel">
-        <h2><span class="step-dot">2</span><span class="urdu">تیار آئٹمز</span></h2>
+        <h2><span class="step-dot">2</span><span class="urdu">اپنے آئٹمز</span></h2>
         <div id="accordion"></div>
       </section>
 
@@ -1495,43 +1495,7 @@
       function hasUrdu(s) { return /[\u0600-\u06FF]/.test(s || ""); }
 
       /* ---------- preset catalog (fixed spec list) ---------- */
-      var CATS = [
-        { en: "AC Gas Charge", items: [
-          { en: "AC gas charge R32 (inverter)", ur: "اے سی گیس چارج R32 (انورٹر)" },
-          { en: "AC gas charge R410 (inverter)", ur: "اے سی گیس چارج R410 (انورٹر)" },
-          { en: "AC gas charge R22 (sada)", ur: "اے سی گیس چارج R22 (سادہ)" }
-        ]},
-        { en: "Wall Services", items: [
-          { en: "Outdoor services wall replace 1/2", ur: "آؤٹ ڈور سروسز وال ریپلیس 1/2" },
-          { en: "Outdoor services wall replace 1/4", ur: "آؤٹ ڈور سروسز وال ریپلیس 1/4" },
-          { en: "Heat and cool wall change", ur: "ہیٹ اینڈ کول وال چینج" },
-          { en: "Heat and cool wall repair", ur: "ہیٹ اینڈ کول وال ریپیئر" },
-          { en: "دیوار جھری", ur: "دیوار جھری", alwaysUrdu: true }
-        ]},
-        { en: "Fridge", items: [
-          { en: "Fridge general service", ur: "فریج جنرل سروس" },
-          { en: "Fridge repair", ur: "فریج ریپیئر" },
-          { en: "Fridge compressor replace", ur: "فریج کمپریسر ریپلیس" },
-          { en: "Fridge thermostat replace", ur: "فریج تھرموسٹیٹ ریپلیس" }
-        ]},
-        { en: "Washing Machine", items: [
-          { en: "Washing machine general service", ur: "واشنگ مشین جنرل سروس" },
-          { en: "Washing machine repair", ur: "واشنگ مشین ریپیئر" },
-          { en: "Washing machine motor replace", ur: "واشنگ مشین موٹر ریپلیس" },
-          { en: "Washing machine drain pump replace", ur: "واشنگ مشین ڈرین پمپ ریپلیس" }
-        ]},
-        { en: "Microwave", items: [
-          { en: "Microwave repair", ur: "مائیکرو ویو ریپیئر" },
-          { en: "Microwave general service", ur: "مائیکرو ویو جنرل سروس" },
-          { en: "Microwave magnetron replace", ur: "مائیکرو ویو میگنیٹرون ریپلیس" }
-        ]},
-        { en: "General Service", items: [
-          { en: "General service", ur: "جنرل سروس" },
-          { en: "Deep freezer general service", ur: "ڈیپ فریزر جنرل سروس" },
-          { en: "Water dispenser general service", ur: "واٹر ڈسپنسر جنرل سروس" },
-          { en: "Visit charges", ur: "وزٹ چارجز" }
-        ]}
-      ];
+      var CATS = []; /* 2026-12-22 Waqas: quotation mein tayyar items nahi, sirf apne items */
 
       /* ============================================================
          App state + rendering
@@ -1552,6 +1516,23 @@
         try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customPresets)); } catch (e) { /* storage unavailable: keep working silently */ }
       }
       loadCustomPresets();
+      /* 2026-12-22 Waqas: control cable items apne items mein proper naam ke saath, ek dafa seed */
+      (function () {
+        try {
+          var seedKey = CUSTOM_KEY + "-cable-seed-v1";
+          if (localStorage.getItem(seedKey)) return;
+          var cableItems = [
+            "کنٹرول کیبل 7/29 (کالا + لال)",
+            "کنٹرول کیبل 3/29 (کالا / لال)",
+            "ارتھ وائر 1/29"
+          ];
+          cableItems.forEach(function (nm) {
+            if (!customPresets.some(function (x) { return x.name === nm; })) customPresets.push({ name: nm });
+          });
+          saveCustomPresets();
+          localStorage.setItem(seedKey, "1");
+        } catch (e) {}
+      })();
 
       var state = {
         name: "", house: "", plaza: "", addrType: "house", phone: "", date: "",
