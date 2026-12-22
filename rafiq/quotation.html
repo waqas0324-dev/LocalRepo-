@@ -985,18 +985,6 @@
 
     <header class="topbar">
       <div class="shop-mini">رفیق ریفریجریشن سنٹر<small>Quotation Editor</small></div>
-      <button class="tbtn" id="btnInstall" type="button" hidden>
-        <svg class="ic" fill="currentColor"><use href="#i-dl" /></svg>
-        <span>Install</span><span class="urdu">ایپ انسٹال کریں</span>
-      </button>
-      <button class="tbtn" id="btnChrome" type="button">
-        <svg class="ic" fill="currentColor"><use href="#i-globe" /></svg>
-        <span>Open in Chrome</span><span class="urdu">کروم میں کھولیں</span>
-      </button>
-      <button class="tbtn" id="btnOffline" type="button">
-        <svg class="ic" fill="currentColor"><use href="#i-save" /></svg>
-        <span>Offline</span><span class="urdu">آف لائن فائل محفوظ کریں</span>
-      </button>
     </header>
 
     <style>
@@ -1500,16 +1488,6 @@
 
       /* ---------- preset catalog (fixed spec list) ---------- */
       var CATS = [
-        { en: "AC Services", items: [
-          { en: "AC install", ur: "اے سی انسٹال" },
-          { en: "AC D install", ur: "اے سی D انسٹال" },
-          { en: "AC general service", ur: "اے سی جنرل سروس" },
-          { en: "AC shifting", ur: "اے سی شفٹنگ" },
-          { en: "Indoor evaporator U replace", ur: "انڈور ایواپوریٹر U ریپلیس" },
-          { en: "AC indoor unit replace", ur: "اے سی انڈور یونٹ ریپلیس" },
-          { en: "AC compressor replace", ur: "اے سی کمپریسر ریپلیس" },
-          { en: "AC PCB repair", ur: "اے سی PCB ریپیئر" }
-        ]},
         { en: "AC Gas Charge", items: [
           { en: "AC gas charge R32 (inverter)", ur: "اے سی گیس چارج R32 (انورٹر)" },
           { en: "AC gas charge R410 (inverter)", ur: "اے سی گیس چارج R410 (انورٹر)" },
@@ -2801,23 +2779,6 @@
         document.body.style.overflow = "";
       }
 
-      /* ---------- install / chrome ---------- */
-      var deferredPrompt = null;
-      var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      window.addEventListener("beforeinstallprompt", function (e) {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (!isStandalone) $("btnInstall").hidden = false;
-      });
-      window.addEventListener("appinstalled", function () {
-        isStandalone = true;
-        deferredPrompt = null;
-        $("btnInstall").hidden = true;
-      });
-      function refreshInstallBtn() {
-        $("btnInstall").hidden = isStandalone;
-      }
-
       /* ---------- wiring ---------- */
       /* Live in-field Urdu conversion. As soon as a word is finished
          (a space is typed after it) — or when the field loses focus —
@@ -2945,7 +2906,6 @@
         $("btnDownload").addEventListener("click", doDownload);
         $("ovDownload").addEventListener("click", doDownload);
         $("btnNew").addEventListener("click", doNewBill);
-        $("btnOffline").addEventListener("click", doOfflineSave);
         $("btnPendSave").addEventListener("click", savePending);
         $("pendToggle").addEventListener("click", function () { setPendOpen(!pendOpen); });
         $("histToggle").addEventListener("click", function () { setHistOpen(!histOpen); });
@@ -2972,50 +2932,15 @@
           clearHistory();
         });
 
-        $("btnInstall").addEventListener("click", function () {
-          if (deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
-          } else {
-            $("installModal").classList.add("open");
-          }
-        });
-        $("installModalClose").addEventListener("click", function () { $("installModal").classList.remove("open"); });
-        $("installModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
-
-        $("btnChrome").addEventListener("click", function () {
-          var url = location.href.split("#")[0];
-          var ua = navigator.userAgent || "";
-          if (/Android/i.test(ua) && /^https?:$/i.test(location.protocol)) {
-            var intent = "intent://" + url.replace(/^https?:\/\//i, "") +
-              "#Intent;scheme=" + location.protocol.replace(":", "") + ";package=com.android.chrome;end";
-            var left = false;
-            var onHide = function () { if (document.hidden) left = true; };
-            document.addEventListener("visibilitychange", onHide);
-            location.href = intent;
-            setTimeout(function () {
-              document.removeEventListener("visibilitychange", onHide);
-              if (!left) $("chromeModal").classList.add("open");
-            }, 1600);
-          } else {
-            $("chromeModal").classList.add("open");
-          }
-        });
-        $("chromeModalClose").addEventListener("click", function () { $("chromeModal").classList.remove("open"); });
-        $("chromeModal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
-
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") {
             closeOverlay();
-            $("installModal").classList.remove("open");
-            $("chromeModal").classList.remove("open");
           }
         });
 
         window.addEventListener("resize", function () { fitBill(); if ($("viewOverlay").classList.contains("open")) fitOverlay(); });
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitBill(); });
 
-        refreshInstallBtn();
         collectBillCSS();
         loadPendList();
         loadHistList();
