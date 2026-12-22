@@ -46,6 +46,11 @@
       <span><b>QUOTATION</b><small>کوٹیشن بنائیں</small></span>
       <span class="go">›</span>
     </a>
+    <a class="opt" href="#kharcha" onclick="openKharcha();return false;">
+      <span class="ic">💰</span>
+      <span><b>KHARCHA</b><small>کھاتا اور خرچہ</small></span>
+      <span class="go">›</span>
+    </a>
   </div>
 
   <div class="foot">
@@ -57,5 +62,263 @@
       navigator.serviceWorker.register("sw.js").catch(function(){});
     }
   </script>
+<!-- KHARCHA-SYSTEM-START -->
+<style>
+  #kharchaView{display:none;width:100%;max-width:560px;text-align:right}
+  #kharchaView.open{display:block}
+  body.kharcha-open .logo,body.kharcha-open h1,body.kharcha-open .sub,
+  body.kharcha-open .eng,body.kharcha-open .opts,body.kharcha-open .foot{display:none}
+  .k-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .k-back{background:#17335f;border:2px solid #d4af37;color:#fff;border-radius:14px;
+    padding:10px 16px;font-size:17px;font-weight:700;cursor:pointer}
+  .k-title{flex:1;text-align:center}
+  .k-title b{display:block;font-size:27px;color:#e8c766;line-height:1.8}
+  .k-title small{color:#cfe0ff;font-size:15px}
+  .k-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .k-box{background:linear-gradient(135deg,#17335f,#10264a);border:1.5px solid rgba(212,175,55,.7);
+    border-radius:16px;padding:12px 14px;text-align:center}
+  .k-box span{display:block;color:#cfe0ff;font-size:15px;line-height:1.8}
+  .k-box b{font-size:22px;color:#fff}
+  .k-box.rem b{color:#ff9d9d}.k-box.got b{color:#8ff0b3}.k-box.exp b{color:#ffd98a}
+  .k-card{background:rgba(16,38,74,.92);border:1.5px solid rgba(212,175,55,.55);
+    border-radius:20px;padding:18px 16px;margin-bottom:16px}
+  .k-card h2{font-size:21px;color:#e8c766;line-height:1.9;margin-bottom:10px;text-align:center}
+  .k-field{margin-bottom:12px}
+  .k-field label{display:block;color:#cfe0ff;font-size:16px;line-height:1.9;margin-bottom:4px}
+  .k-field input,.k-field textarea,.k-field select{width:100%;background:#0b1a33;color:#fff;
+    border:1.5px solid #2c4d86;border-radius:12px;padding:12px;font-size:17px;font-family:inherit}
+  .k-field textarea{min-height:64px;resize:vertical}
+  .k-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .k-btn{width:100%;background:linear-gradient(135deg,#d4af37,#b8912a);color:#071222;border:0;
+    border-radius:14px;padding:15px;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit}
+  .k-btn:active{transform:scale(.98)}
+  .k-clear{width:100%;margin-top:9px;background:transparent;color:#cfe0ff;border:1.5px solid #2c4d86;
+    border-radius:14px;padding:11px;font-size:16px;cursor:pointer;font-family:inherit}
+  .k-tools{display:grid;grid-template-columns:1fr 130px;gap:10px;margin-bottom:14px}
+  .k-tools input,.k-tools select{background:#0b1a33;color:#fff;border:1.5px solid #2c4d86;
+    border-radius:12px;padding:12px;font-size:16px;font-family:inherit;width:100%}
+  .k-item{background:rgba(16,38,74,.92);border:1.5px solid rgba(212,175,55,.45);
+    border-radius:18px;padding:15px 16px;margin-bottom:12px}
+  .k-item-top{display:flex;align-items:flex-start;gap:10px}
+  .k-name{flex:1;font-size:20px;font-weight:800;line-height:1.8;word-break:break-word}
+  .k-badge{border-radius:999px;padding:4px 13px;font-size:15px;font-weight:800;white-space:nowrap}
+  .k-badge.due{background:#5c1a1a;color:#ffb3b3;border:1.5px solid #ff8a8a}
+  .k-badge.done{background:#14401f;color:#8ff0b3;border:1.5px solid #4caf6d}
+  .k-work{color:#e6efff;font-size:17px;line-height:1.9;margin:4px 0;word-break:break-word}
+  .k-meta{color:#9db9e8;font-size:14px;line-height:1.8}
+  .k-nums{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin:10px 0;font-size:16px}
+  .k-nums span{color:#cfe0ff}.k-nums b{color:#fff;float:left}
+  .k-nums .r b{color:#ff9d9d}.k-nums .g b{color:#8ff0b3}
+  .k-actions{display:flex;gap:8px;margin-top:10px}
+  .k-actions button{flex:1;border-radius:11px;padding:10px 4px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;border:1.5px solid #2c4d86;background:#0b1a33;color:#fff}
+  .k-actions .pay{border-color:#4caf6d;color:#8ff0b3}
+  .k-actions .del{border-color:#8a3a3a;color:#ffb3b3}
+  .k-empty{text-align:center;color:#cfe0ff;font-size:17px;line-height:2;padding:26px 10px}
+</style>
+<section id="kharchaView" dir="rtl" aria-label="Kharcha management">
+  <div class="k-head">
+    <button class="k-back" type="button" onclick="closeKharcha()">‹ واپس</button>
+    <div class="k-title"><b>کھاتا / خرچہ</b><small>KHARCHA MANAGEMENT</small></div>
+    <span style="width:86px"></span>
+  </div>
+
+  <div class="k-sum">
+    <div class="k-box"><span>کل کام کے پیسے</span><b id="kSumTotal">Rs. 0</b></div>
+    <div class="k-box got"><span>مل گئے</span><b id="kSumGot">Rs. 0</b></div>
+    <div class="k-box rem"><span>باقی لینے ہیں</span><b id="kSumRem">Rs. 0</b></div>
+    <div class="k-box exp"><span>کل خرچہ</span><b id="kSumExp">Rs. 0</b></div>
+    <div class="k-box got" style="grid-column:1/-1"><span>خرچے کے بعد بچا (ملے ہوئے − خرچہ)</span><b id="kSumNet">Rs. 0</b></div>
+  </div>
+
+  <div class="k-card">
+    <h2 id="kFormTitle">نیا کام شامل کریں</h2>
+    <div class="k-field"><label>گاہک کا نام</label>
+      <input id="kName" type="text" placeholder="مثلاً احمد صاحب" autocomplete="off"></div>
+    <div class="k-field"><label>فون نمبر (اگر ہو)</label>
+      <input id="kPhone" type="tel" inputmode="tel" placeholder="03xx xxxxxxx" autocomplete="off"></div>
+    <div class="k-field"><label>کام کیا کیا تھا؟</label>
+      <textarea id="kWork" placeholder="مثلاً اے سی سروس اور گیس چارج"></textarea></div>
+    <div class="k-row">
+      <div class="k-field"><label>کل پیسے (Rs.)</label>
+        <input id="kTotal" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+      <div class="k-field"><label>مل گئے (Rs.)</label>
+        <input id="kGot" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+    </div>
+    <div class="k-row">
+      <div class="k-field"><label>خرچہ (Rs.)</label>
+        <input id="kExp" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+      <div class="k-field"><label>تاریخ</label>
+        <input id="kDate" type="date"></div>
+    </div>
+    <button class="k-btn" type="button" id="kSaveBtn" onclick="saveKharcha()">شامل کریں</button>
+    <button class="k-clear" type="button" onclick="clearKharchaForm()">صاف کریں</button>
+  </div>
+
+  <div class="k-tools">
+    <input id="kSearch" type="search" placeholder="نام یا کام تلاش کریں" oninput="renderKharcha()">
+    <select id="kFilter" onchange="renderKharcha()">
+      <option value="all">سب کام</option>
+      <option value="due">باقی والے</option>
+      <option value="done">مکمل</option>
+    </select>
+  </div>
+  <div id="kList"></div>
+</section>
+<script>
+(function(){
+  var KEY = "rafiq_kharcha_v1";
+  var editId = null;
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch(e){ return []; }
+  }
+  function store(list){
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function num(id){
+    var v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) || v < 0 ? 0 : v;
+  }
+  function fmt(n){
+    return "Rs. " + Math.round(n).toLocaleString("en-US");
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function today(){
+    var d = new Date(), m = String(d.getMonth()+1).padStart(2,"0"),
+        day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  window.openKharcha = function(){
+    document.body.classList.add("kharcha-open");
+    document.getElementById("kharchaView").classList.add("open");
+    if (!document.getElementById("kDate").value)
+      document.getElementById("kDate").value = today();
+    renderKharcha();
+    window.scrollTo(0,0);
+  };
+  window.closeKharcha = function(){
+    document.body.classList.remove("kharcha-open");
+    document.getElementById("kharchaView").classList.remove("open");
+    window.scrollTo(0,0);
+  };
+  window.clearKharchaForm = function(){
+    editId = null;
+    ["kName","kPhone","kWork","kTotal","kGot","kExp"].forEach(function(id){
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("kDate").value = today();
+    document.getElementById("kFormTitle").textContent = "نیا کام شامل کریں";
+    document.getElementById("kSaveBtn").textContent = "شامل کریں";
+  };
+  window.saveKharcha = function(){
+    var name = document.getElementById("kName").value.trim();
+    var work = document.getElementById("kWork").value.trim();
+    if (!name && !work) { alert("گاہک کا نام یا کام لکھیں"); return; }
+    var entry = {
+      id: editId || Date.now(),
+      name: name, phone: document.getElementById("kPhone").value.trim(),
+      work: work, total: num("kTotal"), got: num("kGot"), exp: num("kExp"),
+      date: document.getElementById("kDate").value || today()
+    };
+    var list = load();
+    if (editId) {
+      list = list.map(function(x){ return x.id === editId ? entry : x; });
+    } else {
+      list.unshift(entry);
+    }
+    store(list);
+    clearKharchaForm();
+    renderKharcha();
+  };
+  window.editKharcha = function(id){
+    var x = load().filter(function(e){ return e.id === id; })[0];
+    if (!x) return;
+    editId = id;
+    document.getElementById("kName").value = x.name || "";
+    document.getElementById("kPhone").value = x.phone || "";
+    document.getElementById("kWork").value = x.work || "";
+    document.getElementById("kTotal").value = x.total || "";
+    document.getElementById("kGot").value = x.got || "";
+    document.getElementById("kExp").value = x.exp || "";
+    document.getElementById("kDate").value = x.date || today();
+    document.getElementById("kFormTitle").textContent = "کام درست کریں";
+    document.getElementById("kSaveBtn").textContent = "محفوظ کریں";
+    window.scrollTo(0,0);
+  };
+  window.deleteKharcha = function(id){
+    if (!confirm("یہ کام کھاتے سے ختم کر دیں؟")) return;
+    store(load().filter(function(e){ return e.id !== id; }));
+    if (editId === id) clearKharchaForm();
+    renderKharcha();
+  };
+  window.payKharcha = function(id){
+    var list = load();
+    var x = list.filter(function(e){ return e.id === id; })[0];
+    if (!x) return;
+    var rem = Math.max(0, (x.total||0) - (x.got||0));
+    var v = prompt("کتنے پیسے ملے؟ باقی: " + fmt(rem), rem || "");
+    if (v === null) return;
+    var add = parseFloat(v);
+    if (isNaN(add) || add <= 0) return;
+    x.got = (x.got || 0) + add;
+    store(list);
+    renderKharcha();
+  };
+  window.renderKharcha = function(){
+    var list = load();
+    var t = 0, g = 0, e = 0;
+    list.forEach(function(x){ t += x.total||0; g += x.got||0; e += x.exp||0; });
+    document.getElementById("kSumTotal").textContent = fmt(t);
+    document.getElementById("kSumGot").textContent = fmt(g);
+    document.getElementById("kSumRem").textContent = fmt(Math.max(0, t - g));
+    document.getElementById("kSumExp").textContent = fmt(e);
+    document.getElementById("kSumNet").textContent = fmt(g - e);
+    var q = (document.getElementById("kSearch").value || "").trim().toLowerCase();
+    var f = document.getElementById("kFilter").value;
+    var shown = list.filter(function(x){
+      var rem = (x.total||0) - (x.got||0);
+      if (f === "due" && rem <= 0) return false;
+      if (f === "done" && rem > 0) return false;
+      if (q && ((x.name||"") + " " + (x.work||"") + " " + (x.phone||""))
+          .toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    var box = document.getElementById("kList");
+    if (!shown.length) {
+      box.innerHTML = '<div class="k-empty">ابھی کوئی کام شامل نہیں ہے۔<br>اوپر سے نیا کام شامل کریں۔</div>';
+      return;
+    }
+    box.innerHTML = shown.map(function(x){
+      var rem = (x.total||0) - (x.got||0);
+      var badge = rem > 0
+        ? '<span class="k-badge due">باقی ' + fmt(rem) + '</span>'
+        : '<span class="k-badge done">مکمل ✓</span>';
+      return '<div class="k-item">'
+        + '<div class="k-item-top"><div class="k-name">' + esc(x.name || "گاہک") + '</div>' + badge + '</div>'
+        + (x.work ? '<div class="k-work">' + esc(x.work) + '</div>' : '')
+        + '<div class="k-meta">' + esc(x.date || "")
+        + (x.phone ? ' &nbsp;•&nbsp; <span dir="ltr">' + esc(x.phone) + '</span>' : '') + '</div>'
+        + '<div class="k-nums">'
+        + '<div><span>کل پیسے</span><b>' + fmt(x.total||0) + '</b></div>'
+        + '<div class="g"><span>مل گئے</span><b>' + fmt(x.got||0) + '</b></div>'
+        + '<div class="r"><span>باقی</span><b>' + fmt(Math.max(0, rem)) + '</b></div>'
+        + '<div><span>خرچہ</span><b>' + fmt(x.exp||0) + '</b></div>'
+        + '</div>'
+        + '<div class="k-actions">'
+        + (rem > 0 ? '<button type="button" class="pay" onclick="payKharcha(' + x.id + ')">پیسے ملے</button>' : '')
+        + '<button type="button" onclick="editKharcha(' + x.id + ')">درست کریں</button>'
+        + '<button type="button" class="del" onclick="deleteKharcha(' + x.id + ')">ختم کریں</button>'
+        + '</div></div>';
+    }).join("");
+  };
+  if (location.hash === "#kharcha") openKharcha();
+})();
+</script>
+<!-- KHARCHA-SYSTEM-END -->
 </body>
 </html>
