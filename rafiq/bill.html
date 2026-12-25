@@ -2875,9 +2875,31 @@
         btn.setAttribute("aria-label", "Voice se likhein");
         btn.title = "Voice se likhein";
         btn.addEventListener("click", function () {
+          function applyVoice(txt) {
+            txt = (txt || "").trim();
+            btn.classList.remove("listening");
+            if (!txt) return;
+            if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
+            input.value = txt;
+            if (hasUrdu(txt)) { input.dir = "rtl"; input.style.textAlign = "right"; input.classList.add("urdu"); }
+            if (sync) sync();
+          }
+          /* App ke andar native mic (RafiqApp bridge) — app ki apni
+             microphone permission use hoti hai, browser beech mein nahi. */
+          if (window.RafiqApp && RafiqApp.startVoice) {
+            btn.classList.add("listening");
+            input.placeholder = "Boliye... sun raha hun";
+            window.__rafiqVoiceDone = applyVoice;
+            window.__rafiqVoiceError = function (msg) {
+              btn.classList.remove("listening");
+              alert(msg);
+            };
+            RafiqApp.startVoice();
+            return;
+          }
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
-            alert("Is browser/app mein voice option nahi hai. Keyboard ke mic se bol kar likhein, ya Chrome mein khol kar mic dabayein.");
+            alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein.");
             return;
           }
           var rec = new SR();
@@ -2905,7 +2927,7 @@
           rec.onerror = function (ev) {
             btn.classList.remove("listening");
             if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-              alert("Mic ki ijazat nahi mili. Browser ki settings mein mic allow karein, phir dobara dabayein.");
+              alert("Mic ki ijazat nahi mili.\n\nPhone ki Settings kholein > Apps > Rafiq Bills > Permissions > Microphone > Allow karein.\n\nPhir app mein wapas aa kar mic dobara dabayein.");
             } else if (ev.error === "no-speech") {
               alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
             } else if (ev.error === "network") {
