@@ -286,6 +286,18 @@
         border: 0; border-radius: 10px; background: var(--navy); color: #fff;
         padding: 8px 16px; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap;
       }
+      .mic-btn {
+        border: 0; border-radius: 999px; background: var(--navy); color: #fff;
+        width: 40px; height: 40px; min-width: 40px; font-size: 18px; line-height: 1;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      }
+      .mic-btn.listening { background: #b3261e; animation: micPulse 1s infinite; }
+      .drop-head { cursor: pointer; user-select: none; }
+      .drop-chev { margin-inline-start: auto; transition: transform 0.2s; display: inline-flex; font-size: 18px; }
+      .panel.open .drop-chev { transform: rotate(180deg); }
+      .drop-body { display: none; }
+      .panel.open .drop-body { display: block; }
+      @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.5); } 100% { box-shadow: 0 0 0 12px rgba(179,38,30,0); } }
 
 
       /* items side-by-side 2026-12-22: categories 2 columns, beech mein lambi list nahi */
@@ -298,7 +310,7 @@
       /* ---------- items table (editor) ---------- */
       .items-head, .item-row {
         display: grid;
-        grid-template-columns: 1fr 62px 92px 92px 36px;
+        grid-template-columns: 1fr 40px 62px 92px 92px 36px;
         gap: 7px;
         align-items: center;
       }
@@ -330,12 +342,13 @@
       .del-btn:active { background: rgba(192, 57, 43, 0.12); }
       @media (max-width: 560px) {
         .items-head { display: none; }
-        .item-row { grid-template-columns: 52px 76px 1fr 32px; grid-template-areas: "name name name name" "qty rate amt del"; row-gap: 5px; }
+        .item-row { grid-template-columns: 52px 76px 1fr 40px 32px; grid-template-areas: "name name name name mic" "qty rate amt amt del"; row-gap: 5px; }
         .item-row .nm { grid-area: name; }
         .item-row .qt { grid-area: qty; }
         .item-row .rt { grid-area: rate; }
         .item-row .amt { grid-area: amt; }
         .item-row .del-btn { grid-area: del; }
+        .item-row .mic-btn { grid-area: mic; }
       }
       .add-row-btn {
         width: 100%;
@@ -992,7 +1005,8 @@
     <main class="wrap">
       <!-- 1. Customer details -->
       <section class="panel" id="customerPanel">
-        <h2><span class="step-dot">1</span><span class="urdu">گاہک کی تفصیل</span></h2>
+        <h2 class="drop-head" id="custHead" role="button" aria-expanded="false" tabindex="0"><span class="step-dot">1</span><span class="urdu">گاہک کی تفصیل</span><span class="drop-chev" aria-hidden="true">▾</span></h2>
+        <div class="drop-body" id="customerBody">
 
         <div class="toggle-row">
           <span class="t-label urdu">خودکار اردو تبدیلی</span>
@@ -1027,22 +1041,25 @@
             <input class="fin num" id="fDate" type="date" dir="ltr" style="text-align:left" />
           </label>
         </div>
+        </div>
       </section>
 
       <!-- 2. Preset categories (accordion) -->
-      <section class="panel" id="presetPanel">
-        <h2><span class="step-dot">2</span><span class="urdu">تیار آئٹمز</span></h2>
-        <div id="accordion"></div>
+      <section class="panel open" id="presetPanel">
+        <h2 class="drop-head" id="presetHead" role="button" aria-expanded="true" tabindex="0"><span class="step-dot">2</span><span class="urdu">تیار آئٹمز</span><span class="drop-chev" aria-hidden="true">▾</span></h2>
+        <div class="drop-body"><div id="accordion"></div></div>
       </section>
 
       <!-- 3. Item entry table -->
       <section class="panel" id="itemsPanel">
-        <h2><span class="step-dot">3</span><span class="urdu">آئٹم کی تفصیل</span></h2>
+        <h2 class="drop-head" id="itemsHead" role="button" aria-expanded="false" tabindex="0"><span class="step-dot">3</span><span class="urdu">آئٹم کی تفصیل</span><span class="drop-chev" aria-hidden="true">▾</span></h2>
+        <div class="drop-body">
         <div class="items-head" dir="rtl">
-          <span class="urdu">نام</span><span class="urdu">مقدار</span><span class="urdu">ریٹ</span><span class="urdu">رقم</span><span></span>
+          <span class="urdu">نام</span><span></span><span class="urdu">مقدار</span><span class="urdu">ریٹ</span><span class="urdu">رقم</span><span></span>
         </div>
         <div id="itemRows"></div>
         <button class="add-row-btn urdu" id="btnAddRow" type="button">+ نیا آئٹم شامل کریں</button>
+        </div>
       </section>
 
       <!-- 4. Totals -->
@@ -1235,6 +1252,11 @@
         general: "جنرل", janral: "جنرل", jenral: "جنرل", master: "ماسٹر", copper: "کاپر", kapar: "کاپر",
         bracket: "بریکٹ", breket: "بریکٹ", cable: "کیبل", kebal: "کیبل", control: "کنٹرول", kantrol: "کنٹرول",
         fitting: "فٹنگ", heat: "ہیٹ", het: "ہیٹ", cool: "کول", sada: "سادہ",
+        welding: "ویلڈنگ", weld: "ویلڈ", welder: "ویلڈر", brazing: "بریزنگ", solder: "سولڈر", soldering: "سولڈرنگ",
+        flare: "فلیئر", nut: "نٹ", bolt: "بولٹ", screw: "سکرو", gutti: "گٹی", pech: "پیچ", clamp: "کلیمپ",
+        insulation: "انسولیشن", foam: "فوم", condo: "کینڈو", tape: "ٹیپ", gauge: "گیج", weight: "وزن",
+        thermostat: "تھرموسٹیٹ", magnetron: "میگنیٹرون", drain: "ڈرین", rawl: "راول", washal: "وشل",
+        black: "کالا", red: "لال", earth: "ارتھ", core: "کور", ton: "ٹن", general2: "جنرل",
         sadah: "سادہ", inverter: "انورٹر", invertor: "انورٹر", invarter: "انورٹر", evaporator: "ایواپوریٹر",
         ivaporator: "ایواپوریٹر", evaporater: "ایواپوریٹر", plaza: "پلازہ", plazza: "پلازہ", plaza2: "پلازہ",
         house: "ہاؤس", haus: "ہاؤس", no: "نمبر", number: "نمبر", numbar: "نمبر", block: "بلاک",
@@ -1797,6 +1819,7 @@
           var amt = num(it.qty) * num(it.rate);
           row.innerHTML =
             '<input class="fin nm" type="text" autocomplete="off" aria-label="Item name" />' +
+            '<span class="mic-slot"></span>' +
             '<input class="fin qt num" type="number" inputmode="decimal" min="0" aria-label="Quantity" />' +
             '<input class="fin rt num" type="number" inputmode="decimal" min="0" aria-label="Rate" />' +
             '<span class="amt num"></span>' +
@@ -1819,6 +1842,11 @@
             it.name = nm.value;
             renderBill(); scheduleSave();
           });
+          row.querySelector(".mic-slot").appendChild(makeMicBtn(nm, function () {
+            it.preset = null;
+            it.name = nm.value;
+            renderBill(); scheduleSave();
+          }));
           qt.addEventListener("input", function () {
             it.qty = qt.value;
             am.textContent = fmt(num(it.qty) * num(it.rate));
@@ -1876,7 +1904,7 @@
             b.className = "chip" + ((state.urdu || p.alwaysUrdu) ? " urdu" : " en");
             b.textContent = lbl;
             b.addEventListener("click", function () {
-              state.items.push({ preset: flatIdx, name: p.en, qty: 1, rate: "" });
+              state.items.push({ preset: flatIdx, name: p.en, qty: 1, rate: "" }); $("itemsPanel").classList.add("open"); $("itemsHead").setAttribute("aria-expanded", "true");
               renderItems(); renderTotals(); renderBill(); scheduleSave();
               var rows = $("itemRows").children;
               var last = rows[rows.length - 1];
@@ -1931,7 +1959,7 @@
             b.className = "chip" + (hasUrdu(cp.name) || state.urdu ? " urdu" : " en");
             b.textContent = cp.name;
             b.addEventListener("click", function () {
-              state.items.push({ preset: null, name: cp.name, qty: 1, rate: "" });
+              state.items.push({ preset: null, name: cp.name, qty: 1, rate: "" }); $("itemsPanel").classList.add("open"); $("itemsHead").setAttribute("aria-expanded", "true");
               renderItems(); renderTotals(); renderBill(); scheduleSave();
               var rows = $("itemRows").children;
               var last = rows[rows.length - 1];
@@ -1983,6 +2011,7 @@
           inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); doSave(); } });
           attachLiveConvert(inp, function () {});
           addRow.appendChild(inp);
+          addRow.appendChild(makeMicBtn(inp, function () {}));
           addRow.appendChild(saveBtn);
           body.appendChild(addRow);
           sec.appendChild(head);
@@ -2125,6 +2154,18 @@
         $("fPhone").value = state.phone; $("fDate").value = state.date;
         $("fDiscount").value = state.discount; $("fAdvance").value = state.advance;
         $("urduToggle").checked = state.urdu;
+        [["customerPanel", "custHead"], ["presetPanel", "presetHead"], ["itemsPanel", "itemsHead"]].forEach(function (pair) {
+          var panel = $(pair[0]), head = $(pair[1]);
+          if (!panel || !head) return;
+          function togglePanel() {
+            var open = panel.classList.toggle("open");
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+          }
+          head.addEventListener("click", togglePanel);
+          head.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); togglePanel(); }
+          });
+        });
         closeOverlay();
         renderAll(); renderPending(); renderHistory(); saveNow();
         $("customerPanel").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2320,6 +2361,18 @@
         $("fPhone").value = state.phone; $("fDate").value = state.date;
         $("fDiscount").value = state.discount; $("fAdvance").value = state.advance;
         $("urduToggle").checked = state.urdu;
+        [["customerPanel", "custHead"], ["presetPanel", "presetHead"], ["itemsPanel", "itemsHead"]].forEach(function (pair) {
+          var panel = $(pair[0]), head = $(pair[1]);
+          if (!panel || !head) return;
+          function togglePanel() {
+            var open = panel.classList.toggle("open");
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+          }
+          head.addEventListener("click", togglePanel);
+          head.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); togglePanel(); }
+          });
+        });
         closeOverlay();
         renderAll(); renderPending(); renderHistory(); saveNow();
         $("customerPanel").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2812,6 +2865,61 @@
          everywhere else. With the auto-convert toggle OFF the field
          stays exactly as typed. sync() pushes the converted text back
          into state so the bill, auto-save and snapshots all agree. */
+
+      /* ---------- voice input (mic) : bol kar item likho, sahi Urdu lafz aaye ---------- */
+      function makeMicBtn(input, sync) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mic-btn";
+        btn.textContent = "\uD83C\uDFA4";
+        btn.setAttribute("aria-label", "Voice se likhein");
+        btn.title = "Voice se likhein";
+        btn.addEventListener("click", function () {
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            alert("Is browser/app mein voice option nahi hai. Keyboard ke mic se bol kar likhein, ya Chrome mein khol kar mic dabayein.");
+            return;
+          }
+          var rec = new SR();
+          rec.lang = "ur-PK";
+          rec.interimResults = true;
+          rec.continuous = false;
+          rec.maxAlternatives = 1;
+          btn.classList.add("listening");
+          input.placeholder = "Boliye... sun raha hun";
+          var finalText = "";
+          rec.onresult = function (ev) {
+            var interim = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+              else interim += ev.results[i][0].transcript;
+            }
+            var txt = (finalText || interim).trim();
+            if (txt) {
+              if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
+              input.value = txt;
+              if (hasUrdu(txt)) { input.dir = "rtl"; input.style.textAlign = "right"; input.classList.add("urdu"); }
+              if (sync) sync();
+            }
+          };
+          rec.onerror = function (ev) {
+            btn.classList.remove("listening");
+            if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+              alert("Mic ki ijazat nahi mili. Browser ki settings mein mic allow karein, phir dobara dabayein.");
+            } else if (ev.error === "no-speech") {
+              alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
+            } else if (ev.error === "network") {
+              alert("Voice ke liye internet chahiye, net on karke dobara try karein.");
+            }
+          };
+          rec.onend = function () {
+            btn.classList.remove("listening");
+            if (finalText.trim() && sync) sync();
+          };
+          try { rec.start(); } catch (e) { btn.classList.remove("listening"); }
+        });
+        return btn;
+      }
       function attachLiveConvert(el, sync) {
         function restyle() {
           if (hasUrdu(el.value)) {
@@ -2865,6 +2973,18 @@
         $("fDiscount").value = state.discount;
         $("fAdvance").value = state.advance;
         $("urduToggle").checked = state.urdu;
+        [["customerPanel", "custHead"], ["presetPanel", "presetHead"], ["itemsPanel", "itemsHead"]].forEach(function (pair) {
+          var panel = $(pair[0]), head = $(pair[1]);
+          if (!panel || !head) return;
+          function togglePanel() {
+            var open = panel.classList.toggle("open");
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+          }
+          head.addEventListener("click", togglePanel);
+          head.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); togglePanel(); }
+          });
+        });
 
         bindField("fName", "name");
         attachLiveConvert($("fName"), function () {
