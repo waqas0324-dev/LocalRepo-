@@ -61,7 +61,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 32;
+      var MY_VER = 34;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
@@ -669,5 +669,55 @@
 })();
 </script>
 <!-- KHARCHA-SYSTEM-END -->
+
+<script>
+/* Usi app ke andar update prompt: purani app khulte hi nayi update ho to
+   yahin banner aata hai. Nayi app (v1.4+) mein native dialog khud aata hai,
+   is liye wahan ye banner nahi dikhta. */
+(function(){
+  if (window.__rafiqVersionCode) return; // nayi app native dialog degi
+  var inApp = location.protocol === 'file:' || window.__rafiqApp;
+  if (!inApp) return;
+  fetch('https://waqas0324-dev.github.io/LocalRepo-/rafiq/version.json?ts='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(v){
+      if (!v || !v.versionCode || v.versionCode <= 4) return;
+      if (sessionStorage.getItem('rafiqUpdDismiss') === String(v.versionCode)) return;
+      var bar=document.createElement('div');
+      bar.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99999;background:#0d2b5c;color:#fff;border:2px solid #f5c542;border-radius:16px;padding:14px 16px;font-family:system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center';
+      bar.innerHTML='<div style="font-size:17px;font-weight:700;margin-bottom:4px">Nayi update aa gayi hai (v'+(v.versionName||'')+')</div>'
+        +'<div style="font-size:14px;opacity:.9;margin-bottom:10px">Update dabayein, app update ho jayegi. Data nahi udega.</div>'
+        +'<button id="rafiqUpdBtn" style="background:#25d366;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-size:17px;font-weight:700">Update karein</button> '
+        +'<button id="rafiqUpdLater" style="background:transparent;color:#ffd97a;border:1px solid #ffd97a;border-radius:12px;padding:12px 18px;font-size:15px">Baad mein</button>'
+        +'<div id="rafiqUpdStatus" style="font-size:13px;color:#ffd97a;margin-top:8px"></div>';
+      document.body.appendChild(bar);
+      document.getElementById('rafiqUpdLater').onclick=function(){
+        sessionStorage.setItem('rafiqUpdDismiss',String(v.versionCode)); bar.remove();
+      };
+      document.getElementById('rafiqUpdBtn').onclick=async function(){
+        var st=document.getElementById('rafiqUpdStatus');
+        st.textContent='Update download ho rahi hai, intezaar karein...';
+        try{
+          var b64='';
+          for(var i=0;i<v.apkParts.length;i++){
+            var r=await fetch('https://waqas0324-dev.github.io/LocalRepo-/rafiq/'+v.apkParts[i]+'?ts='+Date.now(),{cache:'no-store'});
+            if(!r.ok) throw new Error(r.status);
+            b64+=(await r.text()).trim();
+          }
+          var bin=atob(b64), bytes=new Uint8Array(bin.length);
+          for(var j=0;j<bin.length;j++) bytes[j]=bin.charCodeAt(j);
+          var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+          var a=document.createElement('a');
+          a.href=URL.createObjectURL(blob);
+          a.download='Rafiq-Bills-update.apk';
+          document.body.appendChild(a); a.click(); a.remove();
+          st.textContent='Download ho gaya. Upar notification ya Downloads mein Rafiq-Bills-update.apk par tap karke Install dabayein.';
+        }catch(e){
+          st.textContent='Download ruk gaya, net check karke dobara dabayein.';
+        }
+      };
+    }).catch(function(){});
+})();
+</script>
 </body>
 </html>
