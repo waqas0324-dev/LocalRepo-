@@ -1,6 +1,6 @@
 /* Rafiq app offline: pehli online visit par sab cache, phir net band ho tab bhi khule.
    App download page aur APK kabhi cache nahi hote, warna purani app download hoti rehti hai. */
-var CACHE = "rafiq-app-v30";
+var CACHE = "rafiq-app-v31";
 var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "kharcha.html", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
