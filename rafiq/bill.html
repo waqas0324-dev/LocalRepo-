@@ -3066,29 +3066,27 @@
       init();
     </script>
     <script>
-      /* offline cache: pehli dafa online khulne ke baad page + font cache ho jate
-         hain, phir internet ke baghair bhi editor chal jata hai */
-      if (/^https?:$/.test(location.protocol)) {
-        window.addEventListener("load", function () {
-          if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.register("sw.js").then(function (reg) {
-              if (reg.update) reg.update();
-            }).catch(function () { /* offline cache unavailable */ });
-          }
-          /* belt-and-braces: pehli dafa khulte hi dono pages cache kar do,
-             taake ek dafa ke baad net ke baghair bhi khul jayein */
-          if (window.caches) {
-            caches.open("rrc-bill-editor-v9").then(function (cache) {
-              ["index.html", "bill.html", "quotation.html"].forEach(function (p) {
-                var url = new URL(p, location.href).href;
-                cache.match(url).then(function (hit) {
-                  if (!hit) cache.add(url).catch(function () {});
-                });
-              });
-            }).catch(function () {});
-          }
-        });
+    /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
+       aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
+    (function () {
+      var MY_VER = 32;
+      if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
       }
-    </script>
+      try {
+        fetch("https://waqas0324-dev.github.io/LocalRepo-/rafiq/sw.js?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.text(); })
+          .then(function (t) {
+            var m = t.match(/rafiq-app-v(\d+)/);
+            if (!m || parseInt(m[1], 10) <= MY_VER) return;
+            var tries = parseInt(sessionStorage.getItem("rafiqUpdTries") || "0", 10);
+            if (tries >= 4) return;
+            sessionStorage.setItem("rafiqUpdTries", String(tries + 1));
+            setTimeout(function () { location.reload(); }, 3000);
+          }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
   </body>
 </html>

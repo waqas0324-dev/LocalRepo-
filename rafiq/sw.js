@@ -1,6 +1,6 @@
 /* Rafiq app offline: pehli online visit par sab cache, phir net band ho tab bhi khule.
    App download page aur APK kabhi cache nahi hote, warna purani app download hoti rehti hai. */
-var CACHE = "rafiq-app-v31";
+var CACHE = "rafiq-app-v32";
 var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "kharcha.html", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", function (e) {
@@ -24,11 +24,12 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   if (/app[^/]*\.html$/.test(url.pathname) || /\.(b64|apk)$/.test(url.pathname)) return; // hamesha network, cache nahi
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(e.request).then(function (r) {
-      if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
-      return r;
-    }).catch(function () { return hit; });
-    return hit || net;
+  /* Network-first: net ho to isi open par naya version, net na ho to cache wala.
+     Purana tareeqa pehle cache (purana page) dikhata tha, update agli dafa aata tha. */
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(function (r) {
+    if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
+    return r;
+  }).catch(function () {
+    return caches.match(e.request, { ignoreSearch: true });
   }));
 });
