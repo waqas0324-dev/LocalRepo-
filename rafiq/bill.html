@@ -1242,7 +1242,7 @@
         geyser: "گیزر", gezar: "گیزر", gezer: "گیزر", gizar: "گیزر", geeser: "گیزر",
         instant: "انسٹنٹ", insta: "انسٹنٹ",
         freezer: "فریزر", machine: "مشین", mashin: "مشین", washing: "واشنگ", service: "سروس",
-        services: "سروسز", sarvice: "سروس", repair: "ریپیئر", reper: "ریپیئر", charges: "چارجز",
+        services: "سروسز", sarvice: "سروس", repairing: "ریپیئرنگ", repaying: "ریپیئرنگ", reparing: "ریپیئرنگ", repaired: "ریپیئر", qaid: "قید", qaid2: "قید", kaid: "قید", sale: "سیل", sail: "سیل", sel: "سیل", khareed: "خرید", kharid: "خرید", farokht: "فروخت", farokhat: "فروخت", spare: "سپیئر", parts: "پارٹس", refrigeration: "ریفریجریشن", refrijeration: "ریفریجریشن", centre: "سنٹر", center: "سنٹر", repair: "ریپیئر", reper: "ریپیئر", charges: "چارجز",
         charge: "چارج", charj: "چارج", band: "بند", chalu: "چالو", awaz: "آواز", awaaz: "آواز",
         garam: "گرم", thanda: "ٹھنڈا", cooling: "کولنگ", koling: "کولنگ", gas: "گیس", ges: "گیس",
         compressor: "کمپریسر", compreser: "کمپریسر", outdoor: "آؤٹ ڈور", awtdor: "آؤٹ ڈور",
@@ -2719,7 +2719,7 @@
       var shareMode = false;
       var SHOP_LOCATION_LINK = "https://www.google.com/maps/search/?api=1&query=Rafiq+Refrigeration+Center+143-B+Commercial+Jasmine+Block+Sector+C+Bahria+Town+Lahore";
       function shopShareText() {
-        return "Rafiq Refrigeration Center\n143-B Commercial, First Floor, Jasmine Block, Sector C, Bahria Town, Lahore\n0304 6298671 / 0335 4118547\n\nDukan ki location:\n" + SHOP_LOCATION_LINK;
+        return "Rafiq Refrigeration Center\n143-B Commercial, First Floor, Jasmine Block, Sector C, Bahria Town, Lahore\n0304 6298671 / 0335 4118547\n\n📍 Location ➜ " + SHOP_LOCATION_LINK;
       }
       function shareBillImage(blob) {
         /* Share = bill ki image + neeche dukan ki location ka link (caption text).
@@ -2884,6 +2884,22 @@
          into state so the bill, auto-save and snapshots all agree. */
 
       /* ---------- voice input (mic) : bol kar item likho, sahi Urdu lafz aaye ---------- */
+
+      /* Voice mishearing fix: mic Urdu mein kuch lafz ghalat sunta hai
+         (repairing, qaid, sale) — unhein sahi Urdu lafz bana do. */
+      function fixVoiceText(txt) {
+        var map = {
+          "ریپیرنگ":"ریپیئرنگ","رپیرنگ":"ریپیئرنگ","ریپیئرینگ":"ریپیئرنگ","ریپرنگ":"ریپیئرنگ","ریپیرینگ":"ریپیئرنگ","رپئرنگ":"ریپیئرنگ",
+          "قائد":"قید","کائد":"قید","کید":"قید","قعید":"قید","قیدد":"قید",
+          "سیلے":"سیل","صیل":"سیل","سیلک":"سیل","سی ایل":"سیل",
+          "ریفریجریشنن":"ریفریجریشن","سپیئرر":"سپیئر"
+        };
+        return String(txt||"").split(/\s+/).map(function(w){
+          var clean=w.replace(/[۔،,.!?؟]+$/,"");
+          var tail=w.slice(clean.length);
+          return (map[clean]||clean)+tail;
+        }).join(" ");
+      }
       function makeMicBtn(input, sync) {
         var btn = document.createElement("button");
         btn.type = "button";
@@ -2893,7 +2909,7 @@
         btn.title = "Voice se likhein";
         btn.addEventListener("click", function () {
           function applyVoice(txt) {
-            txt = (txt || "").trim();
+            txt = fixVoiceText((txt || "").trim());
             btn.classList.remove("listening");
             if (!txt) return;
             if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
@@ -2933,7 +2949,7 @@
               if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
               else interim += ev.results[i][0].transcript;
             }
-            var txt = (finalText || interim).trim();
+            var txt = fixVoiceText((finalText || interim).trim());
             if (txt) {
               if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
               input.value = txt;
@@ -3108,7 +3124,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 36;
+      var MY_VER = 38;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});

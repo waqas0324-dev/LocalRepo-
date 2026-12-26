@@ -64,7 +64,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 36;
+      var MY_VER = 38;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
@@ -235,7 +235,7 @@
         geyser: "گیزر", gezar: "گیزر", gezer: "گیزر", gizar: "گیزر", geeser: "گیزر",
         instant: "انسٹنٹ", insta: "انسٹنٹ",
         freezer: "فریزر", machine: "مشین", mashin: "مشین", washing: "واشنگ", service: "سروس",
-        services: "سروسز", sarvice: "سروس", repair: "ریپیئر", reper: "ریپیئر", charges: "چارجز",
+        services: "سروسز", sarvice: "سروس", repairing: "ریپیئرنگ", repaying: "ریپیئرنگ", reparing: "ریپیئرنگ", repaired: "ریپیئر", qaid: "قید", qaid2: "قید", kaid: "قید", sale: "سیل", sail: "سیل", sel: "سیل", khareed: "خرید", kharid: "خرید", farokht: "فروخت", farokhat: "فروخت", spare: "سپیئر", parts: "پارٹس", refrigeration: "ریفریجریشن", refrijeration: "ریفریجریشن", centre: "سنٹر", center: "سنٹر", repair: "ریپیئر", reper: "ریپیئر", charges: "چارجز",
         charge: "چارج", charj: "چارج", band: "بند", chalu: "چالو", awaz: "آواز", awaaz: "آواز",
         garam: "گرم", thanda: "ٹھنڈا", cooling: "کولنگ", koling: "کولنگ", gas: "گیس", ges: "گیس",
         compressor: "کمپریسر", compreser: "کمپریسر", outdoor: "آؤٹ ڈور", awtdor: "آؤٹ ڈور",
