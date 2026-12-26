@@ -2683,17 +2683,34 @@
         return lines.join("\n");
       }
       var shareMode = false;
+      var SHOP_LOCATION_LINK = "https://www.google.com/maps/search/?api=1&query=Rafiq+Refrigeration+Center+143-B+Commercial+Jasmine+Block+Sector+C+Bahria+Town+Lahore";
+      function shopShareText() {
+        return "Rafiq Refrigeration Center\n143-B Commercial, First Floor, Jasmine Block, Sector C, Bahria Town, Lahore\n0304 6298671 / 0335 4118547\n\nDukan ki location:\n" + SHOP_LOCATION_LINK;
+      }
       function shareBillImage(blob) {
-        /* Share = sirf bill ki image. HTML file nahi, link/text attach nahi. */
+        /* Share = bill ki image + neeche dukan ki location ka link (caption text).
+           Flyer/card attach nahi hota. */
         var fname = billPngFilename();
-        if (window.RafiqApp && window.RafiqApp.shareImage) {
+        var text = shopShareText();
+        if (window.RafiqApp && window.RafiqApp.shareImageText) {
           var r = new FileReader();
-          r.onload = function () { window.RafiqApp.shareImage(String(r.result).split(",")[1], fname); };
+          r.onload = function () { window.RafiqApp.shareImageText(String(r.result).split(",")[1], fname, text); };
           r.readAsDataURL(blob);
+          return;
+        }
+        if (window.RafiqApp && window.RafiqApp.shareImage) {
+          /* Purani app: location caption ke liye app update chahiye, filhal image jayegi. */
+          var r2 = new FileReader();
+          r2.onload = function () { window.RafiqApp.shareImage(String(r2.result).split(",")[1], fname); };
+          r2.readAsDataURL(blob);
           return;
         }
         try {
           var file = new File([blob], fname, { type: "image/jpeg" });
+          if (navigator.canShare && navigator.canShare({ files: [file], text: text })) {
+            navigator.share({ files: [file], text: text }).catch(function () {});
+            return;
+          }
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             navigator.share({ files: [file] }).catch(function () {});
             return;
