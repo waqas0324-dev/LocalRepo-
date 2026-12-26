@@ -3091,7 +3091,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 35;
+      var MY_VER = 36;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
@@ -3105,7 +3105,13 @@
             var tries = parseInt(sessionStorage.getItem("rafiqUpdTries") || "0", 10);
             if (tries >= 4) return;
             sessionStorage.setItem("rafiqUpdTries", String(tries + 1));
-            setTimeout(function () { location.reload(); }, 3000);
+            var done=false; var go = function () { if(done) return; done=true; location.reload(); };
+            if ("caches" in window) {
+              caches.keys().then(function (ks) {
+                return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+              }).then(go).catch(go);
+              setTimeout(go, 3000);
+            } else setTimeout(go, 1000);
           }).catch(function () {});
       } catch (e) {}
     })();
