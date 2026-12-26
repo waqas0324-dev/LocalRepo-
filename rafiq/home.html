@@ -64,7 +64,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 38;
+      var MY_VER = 39;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
@@ -161,6 +161,33 @@
   .k-actions .pay{border-color:#0a7d4f;background:#0a7d4f;color:#fff}
   .k-actions .del{border-color:#f0b8b3;color:#d92d20}
   .k-empty{text-align:center;color:#5c7266;font-size:16px;line-height:2;padding:24px 10px}
+  .k-mic-wrap{display:flex;gap:8px;align-items:center}.k-mic-wrap input,.k-mic-wrap textarea{flex:1;min-width:0}
+  .k-mic{border:0;border-radius:999px;background:#0a7d4f;color:#fff;width:42px;height:42px;min-width:42px;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .k-mic.listening{background:#b3261e;animation:kMicPulse 1s infinite}
+  @keyframes kMicPulse{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}100%{box-shadow:0 0 0 12px rgba(179,38,30,0)}}
+  .k-title{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+  .k-personal{background:#fffdf4;border:2px solid #e8c766;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,60,40,.08)}
+  .k-personal[hidden]{display:none!important}
+  .k-p-head{display:flex;align-items:center;gap:10px}.k-p-head h2{flex:1;text-align:center;color:#8a6d1f;font-size:22px;line-height:1.9;margin:0}
+  .k-p-close{border:1.5px solid #e3d3a1;background:#fff;border-radius:999px;width:38px;height:38px;font-size:19px;cursor:pointer}
+  .k-p-note{text-align:center;color:#6b7f74;font-size:14.5px;line-height:1.9;margin:2px 0 10px}
+  .k-p-date{max-width:230px;margin:0 auto 12px}
+  .k-p-cols{display:grid;grid-template-columns:1fr 2px 1fr;gap:12px;align-items:start}
+  .k-p-line{background:#d9c98a;border-radius:2px;align-self:stretch;min-height:220px}
+  .k-p-col h3{text-align:center;font-size:21px;line-height:1.9;margin:0 0 8px}
+  .k-p-col.rakam h3{color:#0a7d4f}.k-p-col.kharcha h3{color:#b54708}
+  .k-p-col .k-field{margin-bottom:8px}.k-p-col input{padding:9px;font-size:15px}
+  .k-p-add{width:100%;border:0;border-radius:999px;padding:11px 4px;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+  .rakam .k-p-add{background:#0a7d4f}.kharcha .k-p-add{background:#b54708}
+  .k-p-total{text-align:center;font-weight:800;font-size:18px;margin:12px 0 8px;padding-top:9px;border-top:1px dashed #e3d3a1}
+  .k-p-item{display:flex;gap:6px;align-items:flex-start;border-bottom:1px dashed #eee3bd;padding:7px 0;font-size:14.5px;line-height:1.8}
+  .k-p-item .tx{flex:1;min-width:0;overflow-wrap:anywhere}.k-p-item small{display:block;color:#8a94a6;font-size:12px}
+  .k-p-item b{white-space:nowrap}.k-p-del{border:0;background:transparent;color:#d92d20;font-size:17px;cursor:pointer;padding:0 2px}
+  .k-p-empty{text-align:center;color:#9aa79e;font-size:14px;line-height:2;padding:12px 2px}
+  .k-p-balance{text-align:center;background:#0b1a33;color:#fff;border-radius:13px;padding:11px;margin-top:13px;font-size:18px;line-height:1.9}
+  .k-p-balance b{color:#e8c766;font-size:21px}
+  @media(max-width:420px){.k-p-cols{gap:8px}.k-p-col input{font-size:14px;padding:8px}.k-mic{width:38px;height:38px;min-width:38px}}
+
 </style>
 <section id="kharchaView" dir="rtl" aria-label="Kharcha management">
   <div class="k-head">
@@ -201,6 +228,33 @@
     <button class="k-clear" type="button" onclick="clearKharchaForm()">صاف کریں</button>
   </div>
 
+
+  <section id="kPersonal" class="k-personal" hidden aria-label="Personal hisaab">
+    <div class="k-p-head"><span style="width:38px"></span><h2>ذاتی حساب</h2>
+      <button class="k-p-close" type="button" onclick="closePersonal()" aria-label="Band karein">×</button></div>
+    <div class="k-p-note">ہفتہ، اتوار، بھائی یا استاد کا ذاتی رقم اور خرچہ</div>
+    <div class="k-field k-p-date"><label>تاریخ</label><input id="pDate" type="date"></div>
+    <div class="k-p-cols">
+      <div class="k-p-col rakam">
+        <h3>رقم</h3>
+        <div class="k-field"><label>تفصیل</label><input id="pRakamNote" type="text" placeholder="مثلاً بھائی سے ملے" autocomplete="off"></div>
+        <div class="k-field"><label>رقم (Rs.)</label><input id="pRakamAmt" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+        <button class="k-p-add" type="button" onclick="addPersonal('rakam')">رقم شامل کریں</button>
+        <div class="k-p-total" id="pRakamTotal">کل رقم: Rs. 0</div>
+        <div id="pRakamList"></div>
+      </div>
+      <div class="k-p-line" aria-hidden="true"></div>
+      <div class="k-p-col kharcha">
+        <h3>خرچہ</h3>
+        <div class="k-field"><label>تفصیل</label><input id="pKharchaNote" type="text" placeholder="مثلاً اتوار کا خرچہ" autocomplete="off"></div>
+        <div class="k-field"><label>خرچہ (Rs.)</label><input id="pKharchaAmt" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+        <button class="k-p-add" type="button" onclick="addPersonal('kharcha')">خرچہ شامل کریں</button>
+        <div class="k-p-total" id="pKharchaTotal">کل خرچہ: Rs. 0</div>
+        <div id="pKharchaList"></div>
+      </div>
+    </div>
+    <div class="k-p-balance" id="pBalance">بچا ہوا: <b>Rs. 0</b></div>
+  </section>
   <div class="k-tools">
     <input id="kSearch" type="search" placeholder="نام یا کام تلاش کریں" oninput="renderKharcha()">
     <select id="kFilter" onchange="renderKharcha()">
@@ -259,7 +313,7 @@
         naam: "نام", nam: "نام", name: "نام", pata: "پتہ", address: "پتہ", adres: "پتہ",
         and: "اینڈ", end: "اینڈ", with: "کے ساتھ", sath: "ساتھ", wala: "والا", wali: "والی", wale: "والے",
         din: "دن", raat: "رات", rat: "رات", subah: "صبح", subha: "صبح", shaam: "شام", sham: "شام",
-        dopahar: "دوپہر", kal: "کل", aaj: "آج", aj: "آج", parso: "پرسوں", hafta: "ہفتہ", mahina: "مہینہ",
+        dopahar: "دوپہر", kal: "کل", aaj: "آج", aj: "آج", parso: "پرسوں", hafta: "ہفتہ", itwaar: "اتوار", itwar: "اتوار", mazdoor: "مزدور", mazdur: "مزدور", ustad: "استاد", ustaad: "استاد", bhai: "بھائی", personal: "ذاتی", zaati: "ذاتی", kharcha: "خرچہ", kharchay: "خرچے", kharche: "خرچے", rakam: "رقم", mahina: "مہینہ",
         saal: "سال", sal: "سال", admi: "آدمی", aadmi: "آدمی", banda: "بندہ", larka: "لڑکا", larki: "لڑکی",
         aurat: "عورت", bacha: "بچہ", bache: "بچے", log: "لوگ", sab: "سب", kuch: "کچھ", kuchh: "کچھ",
         sirf: "صرف", pehle: "پہلے", pehla: "پہلا", baad: "بعد", bad: "بعد", pehle2: "پہلے",
@@ -550,6 +604,7 @@
     window.scrollTo(0,0);
   };
   window.closeKharcha = function(){
+    var pp=document.getElementById("kPersonal"); if(pp)pp.hidden=true;
     document.body.classList.remove("kharcha-open");
     document.getElementById("kharchaView").classList.remove("open");
     window.scrollTo(0,0);
@@ -674,6 +729,138 @@
         + '</div></div></div>';
     }).join("");
   };
+
+  /* ---------- voice (mic) Kharcha + personal ---------- */
+  function kFixVoice(txt){
+    var map={"ریپیرنگ":"ریپیئرنگ","رپیرنگ":"ریپیئرنگ","قائد":"قید","سیلے":"سیل","مزدورر":"مزدور","استادد":"استاد"};
+    return String(txt||"").split(/\s+/).map(function(w){return map[w]||w;}).join(" ");
+  }
+  function kVoiceDigits(txt){
+    var words={"zero":"0","oh":"0","one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9",
+      "sifar":"0","aik":"1","ek":"1","do":"2","teen":"3","char":"4","chaar":"4","panch":"5","paanch":"5","chhe":"6","saat":"7","aath":"8","nau":"9",
+      "صفر":"0","ایک":"1","دو":"2","تین":"3","چار":"4","پانچ":"5","چھ":"6","سات":"7","آٹھ":"8","نو":"9"};
+    var s=String(txt||"").replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+      .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).toLowerCase();
+    return s.split(/[^a-z0-9\u0600-\u06FF]+/).map(function(w){return words[w]||w;}).join("").replace(/\D/g,"");
+  }
+  function kVoiceAmount(txt){
+    var raw=String(txt||"").replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/,/g,"");
+    var direct=raw.replace(/[^\d.]/g,"");
+    if (/^\d+(\.\d+)?$/.test(direct) && /\d/.test(raw) && !/[a-z\u0600-\u06FF]/i.test(raw.replace(/rs\.?|روپے|روپیہ/gi,""))) return direct;
+    var ones={"aik":1,"ek":1,"do":2,"teen":3,"char":4,"chaar":4,"panch":5,"paanch":5,"chhe":6,"saat":7,"aath":8,"nau":9,"das":10,
+      "ایک":1,"دو":2,"تین":3,"چار":4,"پانچ":5,"چھ":6,"سات":7,"آٹھ":8,"نو":9,"دس":10,"بیس":20,"تیس":30,"چالیس":40,"پچاس":50,"ساٹھ":60,"ستر":70,"اسی":80,"نوے":90};
+    var total=0,current=0,seen=false;
+    raw.toLowerCase().split(/[^a-z0-9\u0600-\u06FF.]+/).forEach(function(w){
+      if(!w||w==="rs"||w==="روپے"||w==="روپیہ")return;
+      if(/^\d+(\.\d+)?$/.test(w)){current+=parseFloat(w);seen=true;}
+      else if(ones[w]!=null){current+=ones[w];seen=true;}
+      else if(w==="sau"||w==="سو"){current=(current||1)*100;seen=true;}
+      else if(w==="hazar"||w==="ہزار"){total+=(current||1)*1000;current=0;seen=true;}
+      else if(w==="lakh"||w==="لاکھ"){total+=(current||1)*100000;current=0;seen=true;}
+    });
+    return seen?String(total+current):direct;
+  }
+  function kMakeMic(input,mode){
+    var btn=document.createElement("button");btn.type="button";btn.className="k-mic";btn.textContent="\uD83C\uDFA4";
+    btn.setAttribute("aria-label","Voice se likhein");btn.title="Voice se likhein";
+    btn.addEventListener("click",function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      var oldPh=input.placeholder||"";
+      function done(){btn.classList.remove("listening");input.placeholder=oldPh;}
+      function apply(txt){
+        txt=kFixVoice((txt||"").trim());done();if(!txt)return;
+        if(mode==="phone")txt=kVoiceDigits(txt);
+        else if(mode==="amount")txt=kVoiceAmount(txt);
+        else if(!hasUrdu(txt))txt=toUrdu(txt);
+        input.value=txt;
+        if(mode==="phone"||mode==="amount"){input.dir="ltr";input.style.textAlign="left";}
+        else if(hasUrdu(txt)){input.dir="rtl";input.style.textAlign="right";}
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        if(input.id==="kSearch")renderKharcha();
+      }
+      if(window.RafiqApp&&RafiqApp.startVoice){
+        btn.classList.add("listening");input.placeholder="Boliye... sun raha hun";
+        window.__rafiqVoiceDone=apply;
+        window.__rafiqVoiceError=function(msg){done();alert(msg);};
+        RafiqApp.startVoice();return;
+      }
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein.");return;}
+      var rec=new SR();rec.lang="ur-PK";rec.interimResults=true;rec.continuous=false;
+      btn.classList.add("listening");input.placeholder="Boliye... sun raha hun";
+      var finalText="";
+      rec.onresult=function(e){var interim="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}var t=(finalText||interim).trim();if(t)apply(t);};
+      rec.onerror=function(e){done();if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("Mic ki ijazat nahi mili.\n\nPhone ki Settings kholein > Apps > Rafiq Bills > Permissions > Microphone > Allow karein.\n\nPhir app mein wapas aa kar mic dobara dabayein.");else if(e.error==="no-speech")alert("Awaaz nahi aayi, dobara mic daba kar boliye.");else if(e.error==="network")alert("Voice ke liye internet chahiye, net on karke dobara try karein.");};
+      rec.onend=function(){done();if(finalText.trim())apply(finalText);};
+      try{rec.start();}catch(e){done();}
+    });
+    return btn;
+  }
+  function kAddMic(id,mode){
+    var input=document.getElementById(id);if(!input||input.parentNode.classList.contains("k-mic-wrap"))return;
+    var wrap=document.createElement("span");wrap.className="k-mic-wrap";
+    input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);wrap.appendChild(kMakeMic(input,mode));
+  }
+  [["kName","text"],["kPhone","phone"],["kWork","text"],["kTotal","amount"],["kGot","amount"],["kExp","amount"],["kSearch","text"],
+   ["pRakamNote","text"],["pRakamAmt","amount"],["pKharchaNote","text"],["pKharchaAmt","amount"]]
+   .forEach(function(x){kAddMic(x[0],x[1]);});
+  ["pRakamNote","pKharchaNote"].forEach(function(id){attachLiveConvert(document.getElementById(id));});
+
+  /* ---------- hidden personal hisaab: title par 4 tap ---------- */
+  var PKEY="rafiq_personal_v1";
+  function pLoad(){try{var a=JSON.parse(localStorage.getItem(PKEY)||"[]");return Array.isArray(a)?a:[];}catch(e){return[];}}
+  function pStore(a){try{localStorage.setItem(PKEY,JSON.stringify(a));}catch(e){}}
+  window.closePersonal=function(){document.getElementById("kPersonal").hidden=true;};
+  window.addPersonal=function(type){
+    var noteId=type==="rakam"?"pRakamNote":"pKharchaNote";
+    var amtId=type==="rakam"?"pRakamAmt":"pKharchaAmt";
+    var note=toUrdu(document.getElementById(noteId).value.trim());
+    var amount=num(amtId);
+    if(!note&&!amount){alert(type==="rakam"?"رقم کی تفصیل یا رقم لکھیں":"خرچے کی تفصیل یا خرچہ لکھیں");return;}
+    if(!amount){alert("رقم لکھیں");return;}
+    var list=pLoad();
+    list.unshift({id:Date.now(),type:type,note:note||(type==="rakam"?"رقم":"خرچہ"),amount:amount,
+      date:document.getElementById("pDate").value||today()});
+    pStore(list);
+    document.getElementById(noteId).value="";document.getElementById(amtId).value="";
+    renderPersonal();
+  };
+  window.deletePersonal=function(id){
+    if(!confirm("یہ ذاتی اندراج ختم کر دیں؟"))return;
+    pStore(pLoad().filter(function(x){return x.id!==id;}));renderPersonal();
+  };
+  function renderPersonal(){
+    var list=pLoad(),rt=0,kt=0;
+    function col(type){
+      return list.filter(function(x){return x.type===type;}).map(function(x){
+        if(type==="rakam")rt+=x.amount||0;else kt+=x.amount||0;
+        return '<div class="k-p-item"><span class="tx">'+esc(toUrdu(x.note||""))+'<small>'+esc(x.date||"")+'</small></span><b>'+fmt(x.amount||0)+'</b>'
+          +'<button type="button" class="k-p-del" aria-label="Delete" onclick="deletePersonal('+x.id+')">×</button></div>';
+      }).join("");
+    }
+    var rHtml=col("rakam"),kHtml=col("kharcha");
+    document.getElementById("pRakamList").innerHTML=rHtml||'<div class="k-p-empty">ابھی کوئی رقم نہیں</div>';
+    document.getElementById("pKharchaList").innerHTML=kHtml||'<div class="k-p-empty">ابھی کوئی خرچہ نہیں</div>';
+    document.getElementById("pRakamTotal").textContent="کل رقم: "+fmt(rt);
+    document.getElementById("pKharchaTotal").textContent="کل خرچہ: "+fmt(kt);
+    document.getElementById("pBalance").innerHTML="بچا ہوا: <b>"+fmt(rt-kt)+"</b>";
+  }
+  var pTaps=0,pTapTimer=null;
+  var kTitle=document.querySelector("#kharchaView .k-title");
+  if(kTitle)kTitle.addEventListener("click",function(){
+    pTaps++;clearTimeout(pTapTimer);
+    pTapTimer=setTimeout(function(){pTaps=0;},2500);
+    if(pTaps>=4){
+      pTaps=0;clearTimeout(pTapTimer);
+      var panel=document.getElementById("kPersonal");
+      panel.hidden=!panel.hidden;
+      if(!panel.hidden){
+        if(!document.getElementById("pDate").value)document.getElementById("pDate").value=today();
+        renderPersonal();panel.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }
+  });
+  renderPersonal();
   if (location.hash === "#kharcha") openKharcha();
 })();
 </script>

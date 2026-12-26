@@ -298,6 +298,7 @@
       .drop-body { display: none; }
       .panel.open .drop-body { display: block; }
       @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.5); } 100% { box-shadow: 0 0 0 12px rgba(179,38,30,0); } }
+      .mic-wrap{display:flex!important;gap:8px;align-items:center;margin:0!important}.mic-wrap .fin{flex:1;min-width:0}
 
 
       /* items side-by-side 2026-12-22: categories 2 columns, beech mein lambi list nahi */
@@ -1019,22 +1020,22 @@
         <div class="grid2">
           <label class="fld full">
             <span>Name</span>
-            <input class="fin" id="fName" type="text" autocomplete="off" placeholder="Ahmed Ali" />
+            <input class="fin" id="fName" data-voice="name" type="text" autocomplete="off" placeholder="Ahmed Ali" />
             <div class="preview-line urdu" id="pvName"></div>
           </label>
           <label class="fld">
             <span>House No</span>
-            <input class="fin" id="fHouse" type="text" autocomplete="off" placeholder="143-B" />
+            <input class="fin" id="fHouse" data-voice="address" type="text" autocomplete="off" placeholder="143-B" />
             <div class="preview-line urdu" id="pvHouse"></div>
           </label>
           <label class="fld">
             <span>Plaza No</span>
-            <input class="fin" id="fPlaza" type="text" autocomplete="off" placeholder="12" />
+            <input class="fin" id="fPlaza" data-voice="address" type="text" autocomplete="off" placeholder="12" />
             <div class="preview-line urdu" id="pvPlaza"></div>
           </label>
           <label class="fld">
             <span>Phone</span>
-            <input class="fin num" id="fPhone" type="tel" autocomplete="off" placeholder="03xx xxxxxxx" dir="ltr" style="text-align:left" />
+            <input class="fin num" id="fPhone" data-voice="phone" type="tel" autocomplete="off" placeholder="03xx xxxxxxx" dir="ltr" style="text-align:left" />
           </label>
           <label class="fld">
             <span>Date</span>
@@ -1271,7 +1272,7 @@
         naam: "نام", nam: "نام", name: "نام", pata: "پتہ", address: "پتہ", adres: "پتہ",
         and: "اینڈ", end: "اینڈ", with: "کے ساتھ", sath: "ساتھ", wala: "والا", wali: "والی", wale: "والے",
         din: "دن", raat: "رات", rat: "رات", subah: "صبح", subha: "صبح", shaam: "شام", sham: "شام",
-        dopahar: "دوپہر", kal: "کل", aaj: "آج", aj: "آج", parso: "پرسوں", hafta: "ہفتہ", mahina: "مہینہ",
+        dopahar: "دوپہر", kal: "کل", aaj: "آج", aj: "آج", parso: "پرسوں", hafta: "ہفتہ", itwaar: "اتوار", itwar: "اتوار", mazdoor: "مزدور", mazdur: "مزدور", ustad: "استاد", ustaad: "استاد", bhai: "بھائی", personal: "ذاتی", zaati: "ذاتی", kharcha: "خرچہ", kharchay: "خرچے", kharche: "خرچے", rakam: "رقم", mahina: "مہینہ",
         saal: "سال", sal: "سال", admi: "آدمی", aadmi: "آدمی", banda: "بندہ", larka: "لڑکا", larki: "لڑکی",
         aurat: "عورت", bacha: "بچہ", bache: "بچے", log: "لوگ", sab: "سب", kuch: "کچھ", kuchh: "کچھ",
         sirf: "صرف", pehle: "پہلے", pehla: "پہلا", baad: "بعد", bad: "بعد", pehle2: "پہلے",
@@ -2885,20 +2886,45 @@
 
       /* ---------- voice input (mic) : bol kar item likho, sahi Urdu lafz aaye ---------- */
 
-      /* Voice mishearing fix: mic Urdu mein kuch lafz ghalat sunta hai
+/* Voice mishearing fix: mic Urdu mein kuch lafz ghalat sunta hai
          (repairing, qaid, sale) — unhein sahi Urdu lafz bana do. */
       function fixVoiceText(txt) {
         var map = {
           "ریپیرنگ":"ریپیئرنگ","رپیرنگ":"ریپیئرنگ","ریپیئرینگ":"ریپیئرنگ","ریپرنگ":"ریپیئرنگ","ریپیرینگ":"ریپیئرنگ","رپئرنگ":"ریپیئرنگ",
           "قائد":"قید","کائد":"قید","کید":"قید","قعید":"قید","قیدد":"قید",
           "سیلے":"سیل","صیل":"سیل","سیلک":"سیل","سی ایل":"سیل",
-          "ریفریجریشنن":"ریفریجریشن","سپیئرر":"سپیئر"
+          "ریفریجریشنن":"ریفریجریشن","سپیئرر":"سپیئر","مزدورر":"مزدور","استادد":"استاد"
         };
         return String(txt||"").split(/\s+/).map(function(w){
           var clean=w.replace(/[۔،,.!?؟]+$/,"");
           var tail=w.slice(clean.length);
           return (map[clean]||clean)+tail;
         }).join(" ");
+      }
+      function voiceDigits(txt) {
+        var words={"zero":"0","oh":"0","one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9",
+          "sifar":"0","aik":"1","ek":"1","do":"2","teen":"3","char":"4","chaar":"4","panch":"5","paanch":"5","chhe":"6","chhay":"6","saat":"7","aath":"8","nau":"9","noh":"9",
+          "صفر":"0","ایک":"1","دو":"2","تین":"3","چار":"4","پانچ":"5","چھ":"6","سات":"7","آٹھ":"8","نو":"9"};
+        var s=String(txt||"").replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);})
+          .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).toLowerCase();
+        s=s.split(/[^a-z0-9\u0600-\u06FF]+/).map(function(w){return words[w]||w;}).join("");
+        return s.replace(/\D/g,"");
+      }
+      function voiceForMode(txt,mode) {
+        txt=fixVoiceText((txt||"").trim());
+        if (mode==="phone") return voiceDigits(txt);
+        if (mode==="address") {
+          var words={"zero":"0","one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","dash":"-","hyphen":"-",
+            "sifar":"0","aik":"1","ek":"1","do":"2","teen":"3","char":"4","chaar":"4","panch":"5","paanch":"5","chhe":"6","saat":"7","aath":"8","nau":"9"};
+          txt=txt.replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});
+          txt=txt.split(/\s+/).map(function(w){var k=w.toLowerCase().replace(/[.,]+$/,"");return words[k]||w;}).join(" ");
+          txt=txt.replace(/^(house|plaza|makaan|makan|ghar)\s*(number|no\.?|نمبر)?\s*/i,"");
+          txt=txt.replace(/\s*-\s*/g,"-").replace(/(\d)\s+([A-Za-z])\b/g,"$1-$2");
+          return txt.trim();
+        }
+        if (mode==="name") txt=txt.replace(/^(mera\s+naam|name\s+is|naam)\s+/i,"");
+        if (state.urdu && !hasUrdu(txt)) txt=toUrdu(txt);
+        return txt;
       }
       function makeMicBtn(input, sync) {
         var btn = document.createElement("button");
@@ -2907,73 +2933,64 @@
         btn.textContent = "\uD83C\uDFA4";
         btn.setAttribute("aria-label", "Voice se likhein");
         btn.title = "Voice se likhein";
-        btn.addEventListener("click", function () {
+        btn.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var mode=input.getAttribute("data-voice")||"text";
+          var oldPlaceholder=input.placeholder||"";
+          function doneListening(){btn.classList.remove("listening");input.placeholder=oldPlaceholder;}
           function applyVoice(txt) {
-            txt = fixVoiceText((txt || "").trim());
-            btn.classList.remove("listening");
+            txt = voiceForMode(txt,mode);
+            doneListening();
             if (!txt) return;
-            if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
             input.value = txt;
-            if (hasUrdu(txt)) { input.dir = "rtl"; input.style.textAlign = "right"; input.classList.add("urdu"); }
+            if (mode==="phone" || mode==="address") { input.dir="ltr"; input.style.textAlign="left"; input.classList.remove("urdu"); }
+            else if (hasUrdu(txt)) { input.dir = "rtl"; input.style.textAlign = "right"; input.classList.add("urdu"); }
+            input.dispatchEvent(new Event("input",{bubbles:true}));
             if (sync) sync();
           }
-          /* App ke andar native mic (RafiqApp bridge) — app ki apni
-             microphone permission use hoti hai, browser beech mein nahi. */
           if (window.RafiqApp && RafiqApp.startVoice) {
             btn.classList.add("listening");
             input.placeholder = "Boliye... sun raha hun";
             window.__rafiqVoiceDone = applyVoice;
-            window.__rafiqVoiceError = function (msg) {
-              btn.classList.remove("listening");
-              alert(msg);
-            };
+            window.__rafiqVoiceError = function (msg) { doneListening(); alert(msg); };
             RafiqApp.startVoice();
             return;
           }
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) {
-            alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein.");
-            return;
-          }
+          if (!SR) { alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein."); return; }
           var rec = new SR();
-          rec.lang = "ur-PK";
-          rec.interimResults = true;
-          rec.continuous = false;
-          rec.maxAlternatives = 1;
+          rec.lang = "ur-PK"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
           btn.classList.add("listening");
           input.placeholder = "Boliye... sun raha hun";
           var finalText = "";
-          rec.onresult = function (ev) {
+          rec.onresult = function (ev2) {
             var interim = "";
-            for (var i = ev.resultIndex; i < ev.results.length; i++) {
-              if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
-              else interim += ev.results[i][0].transcript;
+            for (var i = ev2.resultIndex; i < ev2.results.length; i++) {
+              if (ev2.results[i].isFinal) finalText += ev2.results[i][0].transcript;
+              else interim += ev2.results[i][0].transcript;
             }
-            var txt = fixVoiceText((finalText || interim).trim());
-            if (txt) {
-              if (state.urdu && !hasUrdu(txt)) txt = toUrdu(txt);
-              input.value = txt;
-              if (hasUrdu(txt)) { input.dir = "rtl"; input.style.textAlign = "right"; input.classList.add("urdu"); }
-              if (sync) sync();
-            }
+            var raw=(finalText || interim).trim();
+            if (raw) applyVoice(raw);
           };
-          rec.onerror = function (ev) {
-            btn.classList.remove("listening");
-            if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          rec.onerror = function (ev2) {
+            doneListening();
+            if (ev2.error === "not-allowed" || ev2.error === "service-not-allowed") {
               alert("Mic ki ijazat nahi mili.\n\nPhone ki Settings kholein > Apps > Rafiq Bills > Permissions > Microphone > Allow karein.\n\nPhir app mein wapas aa kar mic dobara dabayein.");
-            } else if (ev.error === "no-speech") {
-              alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
-            } else if (ev.error === "network") {
-              alert("Voice ke liye internet chahiye, net on karke dobara try karein.");
-            }
+            } else if (ev2.error === "no-speech") alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
+            else if (ev2.error === "network") alert("Voice ke liye internet chahiye, net on karke dobara try karein.");
           };
-          rec.onend = function () {
-            btn.classList.remove("listening");
-            if (finalText.trim() && sync) sync();
-          };
-          try { rec.start(); } catch (e) { btn.classList.remove("listening"); }
+          rec.onend = function () { doneListening(); if (finalText.trim()) applyVoice(finalText); };
+          try { rec.start(); } catch (e) { doneListening(); }
         });
         return btn;
+      }
+      function addCustomerMics() {
+        document.querySelectorAll("#customerPanel [data-voice]").forEach(function(input){
+          if (input.parentNode.classList.contains("mic-wrap")) return;
+          var wrap=document.createElement("span"); wrap.className="mic-wrap";
+          input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
+          wrap.appendChild(makeMicBtn(input,function(){}));
+        });
       }
       function attachLiveConvert(el, sync) {
         function restyle() {
@@ -3049,6 +3066,7 @@
         bindField("fHouse", "house");
         bindField("fPlaza", "plaza");
         bindField("fPhone", "phone");
+        addCustomerMics();
         $("fDate").addEventListener("input", function () { state.date = $("fDate").value; renderBill(); scheduleSave(); });
         $("fDate").addEventListener("change", function () { state.date = $("fDate").value; renderBill(); scheduleSave(); });
         $("fDiscount").addEventListener("input", function () { state.discount = $("fDiscount").value; renderTotals(); renderBill(); scheduleSave(); });
@@ -3124,7 +3142,7 @@
     /* Auto-update: app/PWA khulte hi naya version check. Net par naya version ho
        aur ye page purana ho to thodi dair mein khud reload karke naya le aata hai. */
     (function () {
-      var MY_VER = 38;
+      var MY_VER = 39;
       if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
           .then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
