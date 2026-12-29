@@ -2956,7 +2956,7 @@
             if (ev2.error === "not-allowed" || ev2.error === "service-not-allowed") {
               (window.rafiqMicHelp?window.rafiqMicHelp():alert("Mic ki ijazat nahi mili."));
             } else if (ev2.error === "no-speech") alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
-            else if (ev2.error === "network") alert("Voice ke liye internet chahiye, net on karke dobara try karein.");
+            else if (ev2.error === "network") alert("Browser mein mic internet mangta hai, offline nahi chalta.\n\nOffline mic ke liye Rafiq Bills app use karein. App mein mic baghair net ke chalega, bas Urdu offline pack ek dafa download karna hota hai.");
           };
           rec.onend = function () { doneListening(); if (finalText.trim()) applyVoice(finalText); };
           try { rec.start(); } catch (e) { doneListening(); }

@@ -51,3 +51,31 @@ document.addEventListener("DOMContentLoaded",function(){
     new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
   }).catch(function(){});
 });
+
+/* App ke andar update banner: purani app khule to yahi message aaye,
+   alag link bhejne ki zarurat nahi. Web files auto-update se ye code
+   purani app mein bhi aa jata hai. */
+document.addEventListener("DOMContentLoaded",function(){
+  try{
+    if(!window.RafiqApp)return;
+    if(sessionStorage.getItem("rafiqUpdDismiss"))return;
+    var base="https://waqas0324-dev.github.io/LocalRepo-/rafiq/";
+    var oldApp=!window.RafiqApp.startVoice;
+    function show(name){
+      if(document.getElementById("rafiqUpdBanner"))return;
+      var d=document.createElement("div");d.id="rafiqUpdBanner";
+      d.style.cssText="position:fixed;left:10px;right:10px;bottom:12px;z-index:99999;background:#0d2b5c;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:sans-serif;text-align:center";
+      d.innerHTML='<div style="font-size:17px;font-weight:700;margin-bottom:4px">Nayi update aa gayi hai'+(name?" (v"+name+")":"")+'</div>'
+        +'<div style="font-size:14px;opacity:.92;margin-bottom:10px">Mic ab baghair net ke chalega. Update isi app ke andar ho jayegi, data/history nahi udega.</div>'
+        +'<button id="rafiqUpdGo" style="background:#22c55e;color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:16px;font-weight:700">Update karein</button> '
+        +'<button id="rafiqUpdLater" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:11px 16px;font-size:15px">Baad mein</button>';
+      document.body.appendChild(d);
+      document.getElementById("rafiqUpdGo").onclick=function(){location.href=base+"app.html";};
+      document.getElementById("rafiqUpdLater").onclick=function(){sessionStorage.setItem("rafiqUpdDismiss","1");d.remove();};
+    }
+    fetch(base+"version.json?ts="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){
+      /* Nayi app mein native update dialog khud aata hai, banner sirf purani app ke liye hai */
+      if(oldApp)show(v.versionName||"");
+    }).catch(function(){ if(oldApp)show(""); });
+  }catch(e){}
+});

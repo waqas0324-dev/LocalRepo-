@@ -788,7 +788,7 @@
       btn.classList.add("listening");input.placeholder="Boliye... sun raha hun";
       var finalText="";
       rec.onresult=function(e){var interim="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}var t=(finalText||interim).trim();if(t)apply(t);};
-      rec.onerror=function(e){done();if(e.error==="not-allowed"||e.error==="service-not-allowed")(window.rafiqMicHelp?window.rafiqMicHelp():alert("Mic ki ijazat nahi mili."));else if(e.error==="no-speech")alert("Awaaz nahi aayi, dobara mic daba kar boliye.");else if(e.error==="network")alert("Voice ke liye internet chahiye, net on karke dobara try karein.");};
+      rec.onerror=function(e){done();if(e.error==="not-allowed"||e.error==="service-not-allowed")(window.rafiqMicHelp?window.rafiqMicHelp():alert("Mic ki ijazat nahi mili."));else if(e.error==="no-speech")alert("Awaaz nahi aayi, dobara mic daba kar boliye.");else if(e.error==="network")alert("Browser mein mic internet mangta hai, offline nahi chalta.\n\nOffline mic ke liye Rafiq Bills app use karein. App mein mic baghair net ke chalega, bas Urdu offline pack ek dafa download karna hota hai.");};
       rec.onend=function(){done();if(finalText.trim())apply(finalText);};
       try{rec.start();}catch(e){done();}
     });
