@@ -1,7 +1,7 @@
 /* Rafiq app offline-first: ek dafa cache ho jaye to slow ya baghair net ke bhi foran khule.
    Cache pehle, net peeche background mein update karta hai — net ka asar nahi parta.
    App download page aur APK kabhi cache nahi hote. */
-var CACHE = "rafiq-app-v41";
+var CACHE = "rafiq-app-v42";
 var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "kharcha.html", "manifest.webmanifest", "assets.css", "assets.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

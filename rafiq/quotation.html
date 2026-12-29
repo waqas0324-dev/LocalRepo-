@@ -2911,8 +2911,9 @@
         btn.textContent = "\uD83C\uDFA4";
         btn.setAttribute("aria-label", "Voice se likhein");
         btn.title = "Voice se likhein";
-        btn.addEventListener("click", function (ev) {
+        btn.addEventListener("click", async function (ev) {
           ev.preventDefault(); ev.stopPropagation();
+          if(window.rafiqEnsureMic){var okMic=await window.rafiqEnsureMic(!!window.RafiqApp);if(!okMic)return;}
           var mode=input.getAttribute("data-voice")||"text";
           var oldPlaceholder=input.placeholder||"";
           function doneListening(){btn.classList.remove("listening");input.placeholder=oldPlaceholder;}
@@ -2935,7 +2936,7 @@
             return;
           }
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein."); return; }
+          if (!SR) { (window.rafiqMicHelp?window.rafiqMicHelp():alert("Voice option is waqt nahi chal raha.")); return; }
           var rec = new SR();
           rec.lang = "ur-PK"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
           btn.classList.add("listening");
@@ -2953,7 +2954,7 @@
           rec.onerror = function (ev2) {
             doneListening();
             if (ev2.error === "not-allowed" || ev2.error === "service-not-allowed") {
-              alert("Mic ki ijazat nahi mili.\n\nPhone ki Settings kholein > Apps > Rafiq Bills > Permissions > Microphone > Allow karein.\n\nPhir app mein wapas aa kar mic dobara dabayein.");
+              (window.rafiqMicHelp?window.rafiqMicHelp():alert("Mic ki ijazat nahi mili."));
             } else if (ev2.error === "no-speech") alert("Awaaz nahi aayi, dobara mic daba kar boliye.");
             else if (ev2.error === "network") alert("Voice ke liye internet chahiye, net on karke dobara try karein.");
           };

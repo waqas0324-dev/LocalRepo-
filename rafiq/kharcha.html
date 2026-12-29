@@ -760,8 +760,9 @@
   function kMakeMic(input,mode){
     var btn=document.createElement("button");btn.type="button";btn.className="k-mic";btn.textContent="\uD83C\uDFA4";
     btn.setAttribute("aria-label","Voice se likhein");btn.title="Voice se likhein";
-    btn.addEventListener("click",function(ev){
+    btn.addEventListener("click",async function(ev){
       ev.preventDefault();ev.stopPropagation();
+      if(window.rafiqEnsureMic){var okMic=await window.rafiqEnsureMic(!!window.RafiqApp);if(!okMic)return;}
       var oldPh=input.placeholder||"";
       function done(){btn.classList.remove("listening");input.placeholder=oldPh;}
       function apply(txt){
@@ -782,12 +783,12 @@
         RafiqApp.startVoice();return;
       }
       var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){alert("Voice option is waqt nahi chal raha. Keyboard ke mic se bol kar likh lein.");return;}
+      if(!SR){(window.rafiqMicHelp?window.rafiqMicHelp():alert("Voice option is waqt nahi chal raha."));return;}
       var rec=new SR();rec.lang="ur-PK";rec.interimResults=true;rec.continuous=false;
       btn.classList.add("listening");input.placeholder="Boliye... sun raha hun";
       var finalText="";
       rec.onresult=function(e){var interim="";for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}var t=(finalText||interim).trim();if(t)apply(t);};
-      rec.onerror=function(e){done();if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("Mic ki ijazat nahi mili.\n\nPhone ki Settings kholein > Apps > Rafiq Bills > Permissions > Microphone > Allow karein.\n\nPhir app mein wapas aa kar mic dobara dabayein.");else if(e.error==="no-speech")alert("Awaaz nahi aayi, dobara mic daba kar boliye.");else if(e.error==="network")alert("Voice ke liye internet chahiye, net on karke dobara try karein.");};
+      rec.onerror=function(e){done();if(e.error==="not-allowed"||e.error==="service-not-allowed")(window.rafiqMicHelp?window.rafiqMicHelp():alert("Mic ki ijazat nahi mili."));else if(e.error==="no-speech")alert("Awaaz nahi aayi, dobara mic daba kar boliye.");else if(e.error==="network")alert("Voice ke liye internet chahiye, net on karke dobara try karein.");};
       rec.onend=function(){done();if(finalText.trim())apply(finalText);};
       try{rec.start();}catch(e){done();}
     });
