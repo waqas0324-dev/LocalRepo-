@@ -1,8 +1,8 @@
-/* Rafiq app offline: pehli online visit par sab cache, phir net band ho tab bhi khule.
-   App download page aur APK kabhi cache nahi hote, warna purani app download hoti rehti hai. */
-var CACHE = "rafiq-app-v40";
-var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "kharcha.html", "manifest.webmanifest",
-  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+/* Rafiq app offline-first: ek dafa cache ho jaye to slow ya baghair net ke bhi foran khule.
+   Cache pehle, net peeche background mein update karta hai — net ka asar nahi parta.
+   App download page aur APK kabhi cache nahi hote. */
+var CACHE = "rafiq-app-v41";
+var ASSETS = ["./", "index.html", "home.html", "bill.html", "quotation.html", "kharcha.html", "manifest.webmanifest", "assets.css", "assets.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(ASSETS.map(function (a) {
@@ -23,13 +23,14 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (/app[^/]*\.html$/.test(url.pathname) || /\.(b64|apk)$/.test(url.pathname)) return; // hamesha network, cache nahi
-  /* Network-first: net ho to isi open par naya version, net na ho to cache wala.
-     Purana tareeqa pehle cache (purana page) dikhata tha, update agli dafa aata tha. */
-  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(function (r) {
-    if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
-    return r;
-  }).catch(function () {
-    return caches.match(e.request, { ignoreSearch: true });
+  if (/app[^/]*\.html$/.test(url.pathname) || /\.(b64|apk)$/.test(url.pathname)) return;
+  /* Cache-first: cache mein hai to foran wahi, net ka intezaar nahi.
+     Background mein net se naya version cache mein aa jata hai agli dafa ke liye. */
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
+    var net = fetch(e.request, { cache: "no-cache" }).then(function (r) {
+      if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); }
+      return r;
+    }).catch(function () { return hit; });
+    return hit || net;
   }));
 });
